@@ -1,0 +1,147 @@
+# Roadmap — LogHub 2.0 (simples e plug and play)
+
+Plano para sair de 3 serviços separados, pensados para o Raspberry Pi de testes, e chegar a um
+produto open source self-hosted que se instala com um `docker run` e se integra com uma linha de
+configuração em qualquer linguagem.
+
+Este arquivo vive em `LogHub-Open/loghub`, em `docs/ROADMAP.md`.
+
+## Arquitetura alvo
+
+```
+Apps (Java, Node, curl, OTel…)
+   │  POST /api/logs  (lote JSON, X-API-KEY por aplicação)
+   ▼
+┌──────────────────────────── ghcr.io/loghub-open/loghub ───┐
+│ Spring Boot: API + UI React (estáticos) + login + limpeza │
+│ SQLite em /data (padrão)  ──ou──  Postgres (DATABASE_URL) │
+└───────────────────────────────────────────────────────────┘
+```
+
+| Repo | Conteúdo | Publica em |
+|---|---|---|
+| `loghub` | `server/` + `ui/` + `contract/` (JSON Schema) + `docs/` + `docker-compose.yml` | `ghcr.io/loghub-open/loghub` |
+| `loghub-sdk-java` | o `loghub-sdk` atual, renomeado | Maven Central |
+| `loghub-sdk-node` | `@loghub-open/pino` (Winston depois) | npm |
+| `.github` | perfil da org, CONTRIBUTING, templates | — |
+
+**Decisões já tomadas:** documentação em pt-BR; Java + React (sem reescrita); SDKs num
+repositório por linguagem; o contrato é validado por um JSON Schema, não copiado à mão; o
+material do Pi é apagado.
+
+**Fora do escopo (de propósito):** busca full-text avançada, alertas, multi-tenant, ClickHouse.
+
+---
+
+## Fase 0 — Limpeza do teste no Pi ✅ (14/12/2026)
+
+- [x] Apagar `fluxo-deploy-loghub.md` e `loghub-deploy/` (inclusive o `.env`) — movidos para a lixeira
+- [x] Apagar o `docker-compose.yml` da raiz (substituído na Fase 2)
+- [x] Reescrever a seção Deploy do `CLAUDE.md` da raiz
+- [x] Descartar a mudança local de heap no `loghub-api/Dockerfile`
+- [x] Trocar os checkouts locais para `master`/`main` atualizados
+- [x] Fechar `loghub-api#21` (já corrigida no commit `9cbc65d`)
+- [x] Remover as permissões de SSH para o Pi de `.claude/settings.local.json`
+
+**Pronto quando:** `grep -ri "192.168\|raspberry" .` não acha nada fora do `.git` e deste roadmap.
+Resta o IP fixo `172.19.0.1` em `loghub-ui/nginx.conf`, que sai na Fase 2 junto com o nginx.
+
+## Fase 1 — Monorepo `loghub`
+
+- [ ] Criar `LogHub-Open/loghub`
+- [ ] Trazer `loghub-api` para `server/` e `loghub-ui` para `ui/` com `git subtree`, preservando o histórico
+- [ ] CI com filtro por caminho (`server/**`, `ui/**`), juntando os dois `ci.yml` atuais
+- [ ] `contract/log-event.schema.json`, gerado a partir de `dto/LogEvent.java` e testado no CI do server
+- [ ] Transferir as issues abertas (`loghub-api#19`, `loghub-ui#16`); fechar `loghub-ui#3`, que fica obsoleta
+- [ ] Arquivar `loghub-api` e `loghub-ui`, com o README apontando para o `loghub`
+- [ ] README de entrada do `loghub`: o que é, como rodar, como integrar (os detalhes vêm na Fase 6)
+
+**Pronto quando:** o CI do `loghub` passa e os repositórios antigos estão arquivados.
+
+## Fase 2 — Uma imagem, zero dependências
+
+- [ ] Dockerfile multi-stage: build do `ui/`, depois `ui/dist` em `static/` do Spring, depois o jar
+- [ ] UI chama `/api` relativo; remover nginx, `env-config.js`, certificados e `CorsConfig`
+- [ ] SQLite por padrão em `/data/loghub.db`; Postgres quando `DATABASE_URL` estiver definida
+- [ ] Flyway no lugar de `ddl-auto=update` (a Fase 3 muda o schema e precisa de migração versionada)
+- [ ] Heap configurável por `JAVA_OPTS`, com padrão sensato
+- [ ] Publicar `ghcr.io/loghub-open/loghub` (`latest` + tag de versão)
+- [ ] `docker-compose.yml` de exemplo: o LogHub sozinho e uma variante com Postgres
+
+**Pronto quando:** `docker run -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub`
+sobe a UI em `http://localhost:8080` e aceita logs, sem nenhuma outra configuração.
+
+## Fase 3 — Autenticação de verdade
+
+- [ ] Admin criado por `LOGHUB_ADMIN_EMAIL`/`LOGHUB_ADMIN_PASSWORD` ou pela tela de primeiro acesso
+- [ ] Login da UI por sessão (cookie `HttpOnly`); a API key deixa de ir para o navegador
+- [ ] Tabela de aplicações, com uma chave de ingestão por aplicação (guardada como hash, exibida uma vez só)
+- [ ] Tela para criar, listar e revogar aplicações e chaves
+- [ ] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir
+- [ ] Remover a chave global `LOGHUB_API_KEY`
+
+**Pronto quando:** revogar a chave de uma aplicação bloqueia só ela, e nenhuma chave aparece no
+código da página.
+
+## Fase 4 — Ingestão em lote e limpeza
+
+- [ ] `POST /api/logs` aceita um evento ou um array (limite de eventos e de bytes por request)
+- [ ] Resposta do lote: aceitos e rejeitados, com o motivo
+- [ ] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza
+- [ ] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite
+
+**Pronto quando:** um lote de 500 eventos entra num request só, e eventos mais velhos que a
+retenção somem no dia seguinte.
+
+## Fase 5 — SDKs plug and play
+
+**Java (`loghub-sdk-java`):**
+- [ ] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo)
+- [ ] Envio em lote (por tamanho ou por tempo) e chave por aplicação
+- [ ] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages
+- [ ] CI valida os eventos gerados contra o `contract/log-event.schema.json`
+- [ ] Fechar ou resolver `loghub-sdk#4`
+
+**Node (`loghub-sdk-node`):**
+- [ ] Criar o repositório e o pacote `@loghub-open/pino` (transport, worker thread, lote, fila limitada que descarta, nunca lança erro)
+- [ ] Mapear níveis (fatal → ERROR) e `msg`/`time`/campos para `message`/`timestamp`/`metadata`
+- [ ] CI valida contra o schema; publicar no npm
+- [ ] Integrar no Comandou (`src/shared/lib/logger.ts`) como primeiro usuário real
+
+**Pronto quando:** integrar exige só instalar o pacote e adicionar uma linha de config com a URL e a chave.
+
+## Fase 6 — Release 0.1.0 e documentação
+
+- [ ] `docs/self-hosting.md`: `docker run`, compose, Postgres, proxy reverso com HTTPS (exemplo Caddy), backup do `/data`, atualização
+- [ ] `docs/integracao.md`: contrato, `curl`, Java, Node e "outra linguagem" (POST em lote)
+- [ ] READMEs dos SDKs apontando para o `loghub`
+- [ ] `.github/profile/README.md`: nova tabela de repos, diagrama "qualquer app via HTTP" e link "Hospede você mesmo"
+- [ ] `CHANGELOG.md`, tags semver e GitHub Release com a imagem e os pacotes 0.1.0
+
+**Pronto quando:** alguém que nunca viu o projeto sobe o LogHub e manda o primeiro log seguindo só o README.
+
+## Fase 7 — OpenTelemetry (depois da 0.1.0)
+
+- [ ] `POST /v1/logs` (OTLP/HTTP JSON) convertendo para o modelo interno
+- [ ] OTLP protobuf
+- [ ] Doc: usar `pino-opentelemetry-transport` e o appender Logback do OTel apontando para o LogHub
+
+**Pronto quando:** uma aplicação com OpenTelemetry padrão envia logs sem nenhum pacote do LogHub.
+
+---
+
+## Ações que só você pode fazer
+
+- Criar a organização `loghub-open` no npm (Fase 5)
+- Verificar o namespace `io.github.loghub-open` no Maven Central e gerar a chave GPG (Fase 5)
+- Aprovar a criação do `loghub` e o arquivamento de `loghub-api` e `loghub-ui` (Fase 1)
+
+## Dependências
+
+```
+0 → 1 → 2 → 3 → 4 → 6 → 7
+                 └→ 5 ┘
+```
+
+As fases 3 e 4 mudam o contrato (chave por aplicação, lote), então a Fase 5 começa depois da 4.
+A integração do Comandou é o teste de aceite da Fase 5.
