@@ -19,9 +19,12 @@ Os SDKs ficam em repositórios separados por linguagem (ex.: [`loghub-sdk`](http
 ## Rodar com Docker
 
 ```bash
-docker build -t loghub .
-docker run -p 8080:8080 -v loghub-data:/data loghub    # UI e API em http://localhost:8080
+docker run -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub    # http://localhost:8080
 ```
+
+Ou com Compose: `docker compose up -d` (SQLite), ou
+`docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d` (PostgreSQL). A imagem
+`latest` é publicada a cada push na `main`; para gerar localmente, `docker build -t loghub .`.
 
 Os dados ficam em SQLite no volume `/data`. Variáveis:
 
