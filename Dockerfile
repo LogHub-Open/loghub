@@ -19,5 +19,7 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=server /server/target/*.jar app.jar
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+# SQLite em /data/loghub.db (ver application.properties). VOLUME também cria a pasta.
+VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

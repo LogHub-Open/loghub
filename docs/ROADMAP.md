@@ -67,8 +67,8 @@ veredito do schema e da Bean Validation; os campos opcionais do schema aceitam `
 
 - [x] Dockerfile multi-stage: build do `ui/`, depois `ui/dist` em `static/` do Spring, depois o jar (https://github.com/LogHub-Open/loghub/pull/5)
 - [x] UI chama `/api` relativo; remover nginx, `env-config.js`, certificados e `CorsConfig` (https://github.com/LogHub-Open/loghub/pull/5)
-- [ ] SQLite por padrão em `/data/loghub.db`; Postgres quando `DATABASE_URL` estiver definida
-- [ ] Flyway no lugar de `ddl-auto=update` (a Fase 3 muda o schema e precisa de migração versionada)
+- [x] SQLite por padrão em `/data/loghub.db`; Postgres quando `DATABASE_URL` estiver definida (https://github.com/LogHub-Open/loghub/pull/6)
+- [x] Flyway no lugar de `ddl-auto=update` (a Fase 3 muda o schema e precisa de migração versionada) (https://github.com/LogHub-Open/loghub/pull/6)
 - [x] Heap configurável por `JAVA_OPTS`, com padrão sensato (https://github.com/LogHub-Open/loghub/pull/5)
 - [ ] Publicar `ghcr.io/loghub-open/loghub` (`latest` + tag de versão)
 - [ ] `docker-compose.yml` de exemplo: o LogHub sozinho e uma variante com Postgres
@@ -80,6 +80,10 @@ sobe a UI em `http://localhost:8080` e aceita logs, sem nenhuma outra configura�
 `/env-config.js` (`UiController`) com a chave global, como o nginx fazia; a remoção fica para a
 Fase 3. `ApiKeyFilter` protege só `/api/**`. O fallback da SPA cobre rotas de um segmento, porque a UI
 ainda não tem router.
+Banco: sem perfil, o jar usa SQLite (`journal_mode=WAL`, `busy_timeout=5000`) ou o PostgreSQL de
+`DATABASE_URL` (URL JDBC); sai o perfil `prod`. Migrações por vendor em `db/migration/{vendor}`,
+porque o identity não é portável; o H2 dos testes roda a do PostgreSQL com `ddl-auto=validate`.
+Sem baseline do Flyway para bancos criados pelo antigo `ddl-auto=update`: não há instalação a migrar.
 
 ## Fase 3 — Autenticação de verdade
 

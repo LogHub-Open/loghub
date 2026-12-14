@@ -19,8 +19,7 @@ só; ao concluir, marque o checkbox e anexe o link do PR.
 
 ```bash
 # server/  (./mvnw está quebrado: use o mvn do sistema)
-mvn spring-boot:run                                   # perfil dev, H2, :8080
-mvn spring-boot:run -Dspring-boot.run.profiles=prod   # PostgreSQL
+mvn spring-boot:run                                   # perfil dev (via pom), H2, :8080
 mvn test                                              # ou -Dtest=LogControllerTest
 # ui/
 npm install && npm run dev                            # :5173, proxy de /api para :8080
@@ -36,9 +35,11 @@ Camadas: `controller/` (LogController `POST/GET /api/logs`, HealthController `/h
 
 - Auth: `X-API-KEY` só em `/api/**`. Chave em `loghub.api.key`
   (`${LOGHUB_API_KEY:loghub-dev-key-2024}`).
-- Perfis: `dev` (padrão, H2 modo PostgreSQL), `test` (H2, chave `test-api-key`),
-  `prod` (PostgreSQL via `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `LOGHUB_API_KEY`).
-- `ddl-auto=update`, sem ferramenta de migração.
+- Banco sem perfil (jar/imagem): SQLite em `/data/loghub.db`, ou PostgreSQL quando `DATABASE_URL`
+  (URL JDBC) estiver definida, com `DATABASE_USERNAME`/`DATABASE_PASSWORD`. Perfis: `dev` (H2,
+  ativado só pelo `mvn spring-boot:run`), `test` (H2, chave `test-api-key`, `ddl-auto=validate`).
+- Schema só por Flyway: `db/migration/{postgresql,sqlite}/`. Mudou o schema? Nova `V<n>` nas duas
+  pastas (o H2 roda a do PostgreSQL).
 - Sem CORS: UI e API têm a mesma origem (em dev, pelo proxy do Vite).
 
 ## ui
