@@ -1,6 +1,7 @@
 package io.loghub.loghub_api.controller;
 
 import io.loghub.loghub_api.dto.*;
+import io.loghub.loghub_api.filter.AuthFilter;
 import io.loghub.loghub_api.service.LogEventService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 
@@ -24,8 +26,15 @@ public class LogController {
     }
 
     @PostMapping
-    public ResponseEntity<LogEventResponse> ingest(@Valid @RequestBody LogEvent logEvent) {
-        LogEventResponse response = service.ingest(logEvent);
+    public ResponseEntity<LogEventResponse> ingest(
+            @Valid @RequestBody LogEvent logEvent,
+            @RequestAttribute(AuthFilter.APPLICATION_ATTRIBUTE) String application
+    ) {
+        if (logEvent.application() != null && !logEvent.application().equals(application)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Field application must match the API key's application (" + application + ")");
+        }
+        LogEventResponse response = service.ingest(logEvent, application);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

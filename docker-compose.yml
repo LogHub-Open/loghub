@@ -6,7 +6,8 @@ services:
     ports:
       - "8080:8080"
     environment:
-      LOGHUB_API_KEY: ${LOGHUB_API_KEY:-loghub-dev-key-2024}
+      # Vazia: o primeiro boot gera a senha do admin e a mostra no log (docker compose logs loghub).
+      LOGHUB_ADMIN_PASSWORD: ${LOGHUB_ADMIN_PASSWORD:-}
     volumes:
       - loghub-data:/data
     restart: unless-stopped

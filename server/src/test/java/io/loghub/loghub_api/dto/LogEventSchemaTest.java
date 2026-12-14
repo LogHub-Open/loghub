@@ -44,6 +44,8 @@ class LogEventSchemaTest {
     void minimalEventWithNullOptionalsPasses() {
         assertVerdict(new LogEvent("orders", "prod", LogLevel.INFO, "ok", Instant.now(),
                 null, null, null), true);
+        assertVerdict(new LogEvent(null, "prod", LogLevel.INFO, "ok", Instant.now(),
+                null, null, null), true);
     }
 
     @Test

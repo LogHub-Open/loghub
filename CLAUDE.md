@@ -36,23 +36,25 @@ npm run lint && npm run build
 
 Camadas: `controller/` (LogController `POST/GET /api/logs`, HealthController `/health`),
 `service/`, `repository/` (Spring Data JPA), `entity/` (tabela `log_events`), `dto/`, `mapper/`,
-`filter/ApiKeyFilter`, `config/GlobalExceptionHandler`. `UiController` serve a SPA (fallback para
-`index.html`) e `/env-config.js`.
+`filter/AuthFilter`, `config/{GlobalExceptionHandler,Bootstrap}`. `UiController` serve a SPA
+(fallback para `index.html`).
 
-- Auth: `X-API-KEY` só em `/api/**`. Chave em `loghub.api.key`
-  (`${LOGHUB_API_KEY:loghub-dev-key-2024}`).
+- Auth (`AuthFilter`): `POST /api/logs` só com `X-API-KEY` da aplicação (tabela `applications`,
+  SHA-256 da chave); `POST /api/auth/login` aberto; resto de `/api/**` só com sessão do admin
+  (`AuthController`, tabela `users`, BCrypt). Sem Spring Security: só `spring-security-crypto`.
+- `Bootstrap`: no primeiro boot cria o admin e a aplicação `default`, com credenciais aleatórias
+  mostradas uma vez no log. Valores fixos só em `dev`/`test` (`loghub.default-app-key`, admin/admin).
 - Banco sem perfil (jar/imagem): SQLite em `/data/loghub.db`, ou PostgreSQL quando `DATABASE_URL`
   (URL JDBC) estiver definida, com `DATABASE_USERNAME`/`DATABASE_PASSWORD`. Perfis: `dev` (H2,
-  ativado só pelo `mvn spring-boot:run`), `test` (H2, chave `test-api-key`, `ddl-auto=validate`).
+  ativado só pelo `mvn spring-boot:run`), `test` (H2, chave `test-api-key`, admin/admin, `ddl-auto=validate`).
 - Schema só por Flyway: `db/migration/{postgresql,sqlite}/`. Mudou o schema? Nova `V<n>` nas duas
   pastas (o H2 roda a do PostgreSQL).
 - Sem CORS: UI e API têm a mesma origem (em dev, pelo proxy do Vite).
 
 ## ui
 
-- Chama `/api` relativo. A API key vem de `window.__ENV__`, carregado de `/env-config.js` (provisório
-  até a Fase 3).
+- Chama `/api` relativo, autenticada pelo cookie de sessão; sem sessão, `App` mostra `LoginPage`.
 - Todo HTTP passa por `src/api/loghubApi.ts`; não chame Axios direto nos componentes.
-- Usa só `GET /logs` (filtros `application`, `environment`, `level`, `from`, `to`) e `GET /logs/:id`.
+- Usa `/auth/{me,login,logout}` e `GET /logs` (filtros `application`, `environment`, `level`, `from`, `to`) e `GET /logs/:id`.
 - `vite` é alias de `rolldown-vite` via `overrides` no `package.json`: não "conserte".
 - Cores de nível: TRACE/DEBUG cinza, INFO azul, WARN amarelo, ERROR vermelho.

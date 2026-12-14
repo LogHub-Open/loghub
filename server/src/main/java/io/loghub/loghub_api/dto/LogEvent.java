@@ -3,13 +3,15 @@ package io.loghub.loghub_api.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.util.Map;
 
 public record LogEvent(
-        @NotBlank(message = "Application is required")
+        // Opcional: a chave identifica a aplicação. Se vier, precisa bater com ela.
+        @Pattern(regexp = "(?s).*\\S.*", message = "Application must not be blank")
         String application,
 
         @NotBlank(message = "Environment is required")
