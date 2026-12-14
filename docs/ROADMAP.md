@@ -99,9 +99,15 @@ nas configurações do pacote na org.
 - [ ] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir
 - [ ] Remover a chave global `LOGHUB_API_KEY`
 - [ ] Remover `/env-config.js` (`UiController`), que até aqui entrega a chave global ao navegador (dívida da Fase 2)
+- [ ] Nenhuma credencial padrão em produção: remover `loghub-dev-key-2024` da imagem, do `docker-compose.yml` e do README (o valor fixo só pode existir nos perfis `dev`/`test`)
+- [ ] Primeiro boot sem credencial configurada: gerar uma chave aleatória (`SecureRandom`, ≥ 32 bytes) para uma aplicação inicial `default`, e uma senha aleatória para o admin se `LOGHUB_ADMIN_PASSWORD` não estiver definida; registrar as duas **uma única vez** no log do container (`docker logs`), guardando só o hash no banco
 
-**Pronto quando:** revogar a chave de uma aplicação bloqueia só ela, e nenhuma chave aparece no
-código da página.
+**Pronto quando:** revogar a chave de uma aplicação bloqueia só ela, nenhuma chave aparece no
+código da página, e um `docker run` sem variáveis não aceita nenhuma chave conhecida publicamente.
+
+> Decisão (14/12/2026): a chave gerada no primeiro boot é a da aplicação `default`, não uma
+> chave global, para não contrariar o item "Remover a chave global". Assim `docker run` + `curl`
+> continua funcionando de imediato, com a chave lida no `docker logs`.
 
 ## Fase 4 — Ingestão em lote e limpeza
 

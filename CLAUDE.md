@@ -4,6 +4,9 @@ Monorepo do LogHub (servidor de logs self-hosted, org `LogHub-Open`). Docs em pt
 Conventional Commits, em inglês. Plano e fases: `docs/ROADMAP.md` — uma sessão trabalha num item
 só; ao concluir, marque o checkbox e anexe o link do PR.
 
+**Nunca adicione atribuição:** nada de `Co-Authored-By:` nos commits nem de "Generated with Claude
+Code" na descrição ou nos comentários dos PRs.
+
 ## Pastas
 
 - `server/` — Spring Boot 3.5, Java 17, pacote `io.loghub.loghub_api`. Rode os comandos dentro dela.
