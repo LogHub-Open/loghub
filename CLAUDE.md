@@ -11,6 +11,8 @@ só; ao concluir, marque o checkbox e anexe o link do PR.
 - `contract/log-event.schema.json` — contrato do evento de log. `LogEventSchemaTest` (server) quebra
   se o schema e `dto/LogEvent.java` divergirem. Mudou o contrato? Atualize schema, DTO e
   `ui/src/types/LogEvent.ts` juntos.
+- `Dockerfile` (raiz) — imagem única: build do `ui/`, `dist` em `static/` do Spring, jar. Heap por
+  `JAVA_OPTS` (padrão `-XX:MaxRAMPercentage=75`).
 - `.github/workflows/ci.yml` — um CI, jobs filtrados por caminho (`server/**` + `contract/**`, `ui/**`).
 
 ## Comandos
@@ -21,7 +23,7 @@ mvn spring-boot:run                                   # perfil dev, H2, :8080
 mvn spring-boot:run -Dspring-boot.run.profiles=prod   # PostgreSQL
 mvn test                                              # ou -Dtest=LogControllerTest
 # ui/
-npm install && npm run dev                            # :5173
+npm install && npm run dev                            # :5173, proxy de /api para :8080
 npm run lint && npm run build
 ```
 
@@ -29,19 +31,20 @@ npm run lint && npm run build
 
 Camadas: `controller/` (LogController `POST/GET /api/logs`, HealthController `/health`),
 `service/`, `repository/` (Spring Data JPA), `entity/` (tabela `log_events`), `dto/`, `mapper/`,
-`filter/ApiKeyFilter`, `config/` (CorsConfig, DevConfig, GlobalExceptionHandler).
+`filter/ApiKeyFilter`, `config/GlobalExceptionHandler`. `UiController` serve a SPA (fallback para
+`index.html`) e `/env-config.js`.
 
-- Auth: `X-API-KEY` em tudo exceto `/`, `/health`, `/h2-console/**`. Chave em `loghub.api.key`
+- Auth: `X-API-KEY` só em `/api/**`. Chave em `loghub.api.key`
   (`${LOGHUB_API_KEY:loghub-dev-key-2024}`).
-- Perfis: `dev` (padrão, H2 modo PostgreSQL, CORS `*`), `test` (H2, chave `test-api-key`),
+- Perfis: `dev` (padrão, H2 modo PostgreSQL), `test` (H2, chave `test-api-key`),
   `prod` (PostgreSQL via `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `LOGHUB_API_KEY`).
 - `ddl-auto=update`, sem ferramenta de migração.
-- **CORS:** nunca abra `CorsConfig` para `*` fora do perfil dev. Mudança só de dev vai em `DevConfig`.
+- Sem CORS: UI e API têm a mesma origem (em dev, pelo proxy do Vite).
 
 ## ui
 
-- `.env` (a partir de `.env.example`): `VITE_LOGHUB_API_URL` (ex.: `http://localhost:8080/api`) e
-  `VITE_LOGHUB_API_KEY`.
+- Chama `/api` relativo. A API key vem de `window.__ENV__`, carregado de `/env-config.js` (provisório
+  até a Fase 3).
 - Todo HTTP passa por `src/api/loghubApi.ts`; não chame Axios direto nos componentes.
 - Usa só `GET /logs` (filtros `application`, `environment`, `level`, `from`, `to`) e `GET /logs/:id`.
 - `vite` é alias de `rolldown-vite` via `overrides` no `package.json`: não "conserte".

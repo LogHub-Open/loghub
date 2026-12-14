@@ -30,10 +30,8 @@
 - [Banco de Dados](#️-banco-de-dados)
 - [Estrutura do Projeto](#-estrutura-do-projeto)
 - [Configuração](#-configuração)
-- [CORS](#-cors)
 - [Testes](#-testes)
 - [Build](#️-build)
-- [Docker](#-docker)
 - [Ecossistema LogHub](#-ecossistema-loghub)
 - [Contribuindo](#-contribuindo)
 - [Licença](#-licença)
@@ -264,7 +262,6 @@ src/main/java/io/loghub/loghub_api/
 ├── filter/
 │   └── ApiKeyFilter.java            # Autenticação
 ├── config/
-│   ├── CorsConfig.java              # Configuração de CORS
 │   └── GlobalExceptionHandler.java  # Tratamento de erros
 └── LoghubApiApplication.java        # Classe principal
 ```
@@ -286,21 +283,6 @@ spring.profiles.active=dev
 | `DATABASE_USERNAME` | Usuário do banco | ✅ |
 | `DATABASE_PASSWORD` | Senha do banco | ✅ |
 
-## 🌐 CORS
-
-Origens permitidas por padrão, definidas em `config/CorsConfig.java`:
-
-```java
-config.setAllowedOrigins(Arrays.asList(
-    "http://localhost:5173",  // Vite dev server
-    "http://localhost:3000",  // Create React App
-    "http://127.0.0.1:5173",
-    "http://127.0.0.1:3000"
-));
-```
-
-> ⚠️ **Em produção**, altere `CorsConfig.java` para incluir apenas as origens do seu frontend. Nunca use `"*"` em produção com `allowCredentials=true` — é uma vulnerabilidade de segurança.
-
 ## 🧪 Testes
 
 ```bash
@@ -317,25 +299,7 @@ java -jar target/loghub-api-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 
 ## 🐳 Docker
 
-```dockerfile
-FROM eclipse-temurin:17-jre-alpine
-WORKDIR /app
-COPY target/loghub-api-0.0.1-SNAPSHOT.jar app.jar
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
-```
-
-```bash
-docker build -t loghub-api .
-
-docker run -p 8080:8080 \
-  -e LOGHUB_API_KEY=sua-key \
-  -e DATABASE_URL=jdbc:postgresql://host:5432/loghub \
-  -e DATABASE_USERNAME=loghub \
-  -e DATABASE_PASSWORD=senha \
-  -e SPRING_PROFILES_ACTIVE=prod \
-  loghub-api
-```
+A imagem (UI + API) é gerada pelo `Dockerfile` na raiz do monorepo.
 
 ## 🌐 Ecossistema LogHub
 

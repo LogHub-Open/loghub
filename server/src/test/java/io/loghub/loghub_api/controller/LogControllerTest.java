@@ -239,6 +239,17 @@ class LogControllerTest {
                 .andExpect(jsonPath("$.status").value("UP"));
     }
 
+    @Test
+    @DisplayName("UI routes - Should serve SPA and runtime config without API key")
+    void shouldServeUiWithoutApiKey() throws Exception {
+        mockMvc.perform(get("/logs"))
+                .andExpect(forwardedUrl("/index.html"));
+        mockMvc.perform(get("/env-config.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-cache"))
+                .andExpect(content().string("window.__ENV__ = {\"LOGHUB_API_KEY\":\"" + VALID_API_KEY + "\"};\n"));
+    }
+
     private LogEvent createValidLogEvent() {
         return new LogEvent(
                 "test-app",

@@ -3,8 +3,7 @@
 Servidor de logs open source e self-hosted. Suas aplicações enviam logs estruturados por HTTP
 (`POST /api/logs`) e você filtra e inspeciona tudo numa interface web.
 
-> A imagem Docker única chega na **Fase 2** e o guia de self-hosting na **Fase 6**. Até lá, rode
-> em modo de desenvolvimento como abaixo. O plano está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> O guia de self-hosting chega na **Fase 6**. O plano está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Estrutura
 
@@ -17,6 +16,16 @@ Servidor de logs open source e self-hosted. Suas aplicações enviam logs estrut
 
 Os SDKs ficam em repositórios separados por linguagem (ex.: [`loghub-sdk`](https://github.com/LogHub-Open/loghub-sdk) para Java).
 
+## Rodar com Docker
+
+```bash
+docker build -t loghub .
+docker run -p 8080:8080 -v loghub-data:/data loghub    # UI e API em http://localhost:8080
+```
+
+Variáveis: `LOGHUB_API_KEY` (padrão `loghub-dev-key-2024`) e `JAVA_OPTS` (padrão
+`-XX:MaxRAMPercentage=75`).
+
 ## Rodar em desenvolvimento
 
 Requisitos: Java 17+, Maven 3.8+, Node.js 20.19+ ou 22.12+.
@@ -28,9 +37,8 @@ mvn spring-boot:run          # http://localhost:8080, H2 em memória, chave logh
 
 ```bash
 cd ui
-cp .env.example .env         # aponte VITE_LOGHUB_API_KEY para loghub-dev-key-2024
 npm install
-npm run dev                  # http://localhost:5173
+npm run dev                  # http://localhost:5173, /api vai por proxy para :8080
 ```
 
 Enviar um log de teste:

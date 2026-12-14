@@ -65,16 +65,21 @@ veredito do schema e da Bean Validation; os campos opcionais do schema aceitam `
 
 ## Fase 2 — Uma imagem, zero dependências
 
-- [ ] Dockerfile multi-stage: build do `ui/`, depois `ui/dist` em `static/` do Spring, depois o jar
-- [ ] UI chama `/api` relativo; remover nginx, `env-config.js`, certificados e `CorsConfig`
+- [x] Dockerfile multi-stage: build do `ui/`, depois `ui/dist` em `static/` do Spring, depois o jar (https://github.com/LogHub-Open/loghub/pull/5)
+- [x] UI chama `/api` relativo; remover nginx, `env-config.js`, certificados e `CorsConfig` (https://github.com/LogHub-Open/loghub/pull/5)
 - [ ] SQLite por padrão em `/data/loghub.db`; Postgres quando `DATABASE_URL` estiver definida
 - [ ] Flyway no lugar de `ddl-auto=update` (a Fase 3 muda o schema e precisa de migração versionada)
-- [ ] Heap configurável por `JAVA_OPTS`, com padrão sensato
+- [x] Heap configurável por `JAVA_OPTS`, com padrão sensato (https://github.com/LogHub-Open/loghub/pull/5)
 - [ ] Publicar `ghcr.io/loghub-open/loghub` (`latest` + tag de versão)
 - [ ] `docker-compose.yml` de exemplo: o LogHub sozinho e uma variante com Postgres
 
 **Pronto quando:** `docker run -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub`
 sobe a UI em `http://localhost:8080` e aceita logs, sem nenhuma outra configuração.
+
+**Decisões da execução (14/12/2026):** o `env-config.js` não saiu de todo: o Spring o serve em
+`/env-config.js` (`UiController`) com a chave global, como o nginx fazia; a remoção fica para a
+Fase 3. `ApiKeyFilter` protege só `/api/**`. O fallback da SPA cobre rotas de um segmento, porque a UI
+ainda não tem router.
 
 ## Fase 3 — Autenticação de verdade
 
@@ -84,6 +89,7 @@ sobe a UI em `http://localhost:8080` e aceita logs, sem nenhuma outra configura�
 - [ ] Tela para criar, listar e revogar aplicações e chaves
 - [ ] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir
 - [ ] Remover a chave global `LOGHUB_API_KEY`
+- [ ] Remover `/env-config.js` (`UiController`), que até aqui entrega a chave global ao navegador (dívida da Fase 2)
 
 **Pronto quando:** revogar a chave de uma aplicação bloqueia só ela, e nenhuma chave aparece no
 código da página.
