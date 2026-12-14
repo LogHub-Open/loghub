@@ -94,9 +94,16 @@ código da página.
 - [ ] Resposta do lote: aceitos e rejeitados, com o motivo
 - [ ] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza
 - [ ] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite
+- [ ] OpenAPI gerado do código: `springdoc-openapi` no server, Swagger UI em `/docs` e spec em `/v3/api-docs`
+- [ ] `contract/openapi.json` commitado; o CI regera e falha se o arquivo estiver diferente
+- [ ] O `log-event.schema.json` vira `components.schemas.LogEvent` do OpenAPI (remover o arquivo avulso e apontar o teste do contrato para o OpenAPI)
 
-**Pronto quando:** um lote de 500 eventos entra num request só, e eventos mais velhos que a
-retenção somem no dia seguinte.
+**Pronto quando:** um lote de 500 eventos entra num request só, eventos mais velhos que a
+retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e chave por aplicação).
+
+> Decisão (14/12/2026): OpenAPI gerado do código, não escrito à mão antes. Entra só na Fase 4
+> porque as Fases 3 e 4 mudam a API. Os SDKs **não** são gerados do OpenAPI: eles são adaptadores
+> de logger (fila, lote, fail-safe) e só validam os eventos contra `components.schemas.LogEvent`.
 
 ## Fase 5 — SDKs plug and play
 
