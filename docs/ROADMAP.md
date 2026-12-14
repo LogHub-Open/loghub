@@ -48,15 +48,20 @@ Resta o IP fixo `172.19.0.1` em `loghub-ui/nginx.conf`, que sai na Fase 2 junto 
 
 ## Fase 1 — Monorepo `loghub`
 
-- [ ] Criar `LogHub-Open/loghub`
-- [ ] Trazer `loghub-api` para `server/` e `loghub-ui` para `ui/` com `git subtree`, preservando o histórico
-- [ ] CI com filtro por caminho (`server/**`, `ui/**`), juntando os dois `ci.yml` atuais
-- [ ] `contract/log-event.schema.json`, gerado a partir de `dto/LogEvent.java` e testado no CI do server
+- [x] Criar `LogHub-Open/loghub` (https://github.com/LogHub-Open/loghub/pull/1)
+- [x] Trazer `loghub-api` para `server/` e `loghub-ui` para `ui/` com `git subtree`, preservando o histórico (https://github.com/LogHub-Open/loghub/pull/1)
+- [x] CI com filtro por caminho (`server/**`, `ui/**`), juntando os dois `ci.yml` atuais (https://github.com/LogHub-Open/loghub/pull/1)
+- [x] `contract/log-event.schema.json`, gerado a partir de `dto/LogEvent.java` e testado no CI do server (https://github.com/LogHub-Open/loghub/pull/1)
 - [ ] Transferir as issues abertas (`loghub-api#19`, `loghub-ui#16`); fechar `loghub-ui#3`, que fica obsoleta
 - [ ] Arquivar `loghub-api` e `loghub-ui`, com o README apontando para o `loghub`
-- [ ] README de entrada do `loghub`: o que é, como rodar, como integrar (os detalhes vêm na Fase 6)
+- [x] README de entrada do `loghub`: o que é, como rodar, como integrar (os detalhes vêm na Fase 6) (https://github.com/LogHub-Open/loghub/pull/1)
 
 **Pronto quando:** o CI do `loghub` passa e os repositórios antigos estão arquivados.
+
+**Decisões da execução (14/12/2026):** o CI usa `dorny/paths-filter` para rodar só o job afetado
+(`server` também roda quando `contract/**` muda); o teste `LogEventSchemaTest` exige o mesmo
+veredito do schema e da Bean Validation; os campos opcionais do schema aceitam `null`, como o DTO;
+`./mvnw` continua quebrado, o CI usa o `mvn` do sistema.
 
 ## Fase 2 — Uma imagem, zero dependências
 
