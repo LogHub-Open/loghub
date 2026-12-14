@@ -58,18 +58,7 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        String method = request.getMethod();
-
-        // Allow CORS preflight requests (OPTIONS) without authentication
-        if ("OPTIONS".equalsIgnoreCase(method)) {
-            return true;
-        }
-
-        // Allow health check endpoints and H2 console without authentication
-        return path.equals("/health")
-                || path.equals("/")
-                || path.startsWith("/h2-console");
+        // UI estática, /health e /h2-console ficam fora; só a API exige chave.
+        return !request.getRequestURI().startsWith("/api/");
     }
 }
-

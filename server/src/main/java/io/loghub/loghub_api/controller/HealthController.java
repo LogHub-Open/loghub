@@ -16,14 +16,4 @@ public class HealthController {
                 "application", "loghub-api"
         ));
     }
-
-    @GetMapping("/")
-    public ResponseEntity<Map<String, String>> root() {
-        return ResponseEntity.ok(Map.of(
-                "name", "LogHub API",
-                "version", "0.0.1-SNAPSHOT",
-                "description", "Central Log Ingestion and Query API"
-        ));
-    }
 }
-

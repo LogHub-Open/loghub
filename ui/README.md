@@ -78,16 +78,8 @@ O aplicativo estará disponível em `http://localhost:5173`.
 
 ## ⚙️ Configuração
 
-### Variáveis de Ambiente
-
-```bash
-cp .env.example .env
-```
-
-| Variável | Descrição | Exemplo |
-|----------|-----------|---------|
-| `VITE_LOGHUB_API_URL` | URL base da API do LogHub | `http://localhost:8080/api` |
-| `VITE_LOGHUB_API_KEY` | Chave de autenticação da API | `sua-api-key-aqui` |
+A UI chama `/api` relativo. Em dev, o Vite faz proxy de `/api` e `/env-config.js` para o
+server em `localhost:8080`; em produção, o Spring serve a UI (ver `Dockerfile` na raiz).
 
 ### Scripts Disponíveis
 

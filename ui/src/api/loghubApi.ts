@@ -4,22 +4,17 @@ import type { LogEvent, LogFilters, PageResponse } from '../types/LogEvent';
 declare global {
   interface Window {
     __ENV__?: {
-      LOGHUB_API_URL?: string;
       LOGHUB_API_KEY?: string;
     };
   }
 }
 
-// window.__ENV__ é populado em runtime pelo container Docker (ver public/env-config.js);
-// import.meta.env é o fallback pro dev local (npm run dev), sem Docker.
-const apiUrl = window.__ENV__?.LOGHUB_API_URL || import.meta.env.VITE_LOGHUB_API_URL;
-const apiKey = window.__ENV__?.LOGHUB_API_KEY || import.meta.env.VITE_LOGHUB_API_KEY;
-
+// window.__ENV__ vem de /env-config.js, servido pelo Spring (UiController). Sai na Fase 3.
 const apiClient = axios.create({
-  baseURL: apiUrl || 'http://localhost:8080/api/logs',
+  baseURL: '/api/logs',
   headers: {
     'Content-Type': 'application/json',
-    'X-API-KEY': apiKey || '',
+    'X-API-KEY': window.__ENV__?.LOGHUB_API_KEY ?? '',
   },
 });
 
