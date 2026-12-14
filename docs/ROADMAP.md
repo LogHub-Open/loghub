@@ -63,15 +63,15 @@ Resta o IP fixo `172.19.0.1` em `loghub-ui/nginx.conf`, que sai na Fase 2 junto 
 veredito do schema e da Bean Validation; os campos opcionais do schema aceitam `null`, como o DTO;
 `./mvnw` continua quebrado, o CI usa o `mvn` do sistema.
 
-## Fase 2 — Uma imagem, zero dependências
+## Fase 2 — Uma imagem, zero dependências ✅ (14/12/2026)
 
 - [x] Dockerfile multi-stage: build do `ui/`, depois `ui/dist` em `static/` do Spring, depois o jar (https://github.com/LogHub-Open/loghub/pull/5)
 - [x] UI chama `/api` relativo; remover nginx, `env-config.js`, certificados e `CorsConfig` (https://github.com/LogHub-Open/loghub/pull/5)
 - [x] SQLite por padrão em `/data/loghub.db`; Postgres quando `DATABASE_URL` estiver definida (https://github.com/LogHub-Open/loghub/pull/6)
 - [x] Flyway no lugar de `ddl-auto=update` (a Fase 3 muda o schema e precisa de migração versionada) (https://github.com/LogHub-Open/loghub/pull/6)
 - [x] Heap configurável por `JAVA_OPTS`, com padrão sensato (https://github.com/LogHub-Open/loghub/pull/5)
-- [ ] Publicar `ghcr.io/loghub-open/loghub` (`latest` + tag de versão)
-- [ ] `docker-compose.yml` de exemplo: o LogHub sozinho e uma variante com Postgres
+- [x] Publicar `ghcr.io/loghub-open/loghub` (`latest` + SHA; tag de versão na Fase 6) (https://github.com/LogHub-Open/loghub/pull/7)
+- [x] `docker-compose.yml` de exemplo: o LogHub sozinho e uma variante com Postgres (https://github.com/LogHub-Open/loghub/pull/7)
 
 **Pronto quando:** `docker run -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub`
 sobe a UI em `http://localhost:8080` e aceita logs, sem nenhuma outra configuração.
@@ -84,6 +84,11 @@ Banco: sem perfil, o jar usa SQLite (`journal_mode=WAL`, `busy_timeout=5000`) ou
 `DATABASE_URL` (URL JDBC); sai o perfil `prod`. Migrações por vendor em `db/migration/{vendor}`,
 porque o identity não é portável; o H2 dos testes roda a do PostgreSQL com `ddl-auto=validate`.
 Sem baseline do Flyway para bancos criados pelo antigo `ddl-auto=update`: não há instalação a migrar.
+Publicação: `.github/workflows/docker.yml` só faz build em PR e publica `latest` + SHA em push na
+`main`, amd64/arm64 sem QEMU (o estágio final não tem `RUN`). A variante Postgres é um segundo
+arquivo (`docker-compose.postgres.yml`) sobreposto ao primeiro, não `profiles`: com `profiles` as
+duas variantes disputariam a porta 8080. O pacote no GHCR nasce privado: torná-lo público uma vez,
+nas configurações do pacote na org.
 
 ## Fase 3 — Autenticação de verdade
 
