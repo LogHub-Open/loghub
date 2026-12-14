@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LogHub-Open/loghub/blob/main/contract/log-event.schema.json",
+  "title": "LogEvent",
+  "description": "Evento de log aceito por POST /api/logs. Espelha server/src/main/java/io/loghub/loghub_api/dto/LogEvent.java.",
+  "type": "object",
+  "required": ["application", "environment", "level", "message", "timestamp"],
+  "properties": {
+    "application": { "type": "string", "pattern": "\\S" },
+    "environment": { "type": "string", "pattern": "\\S" },
+    "level": { "enum": ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"] },
+    "message": { "type": "string", "pattern": "\\S", "maxLength": 10000 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "traceId": { "type": ["string", "null"] },
+    "metadata": { "type": ["object", "null"], "maxProperties": 50 },
+    "sdk": {
+      "type": ["object", "null"],
+      "required": ["language", "version"],
+      "properties": {
+        "language": { "type": "string", "pattern": "\\S" },
+        "version": { "type": "string", "pattern": "\\S" }
+      }
+    }
+  }
+}
