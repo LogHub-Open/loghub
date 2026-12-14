@@ -46,14 +46,14 @@ material do Pi é apagado.
 **Pronto quando:** `grep -ri "192.168\|raspberry" .` não acha nada fora do `.git` e deste roadmap.
 Resta o IP fixo `172.19.0.1` em `loghub-ui/nginx.conf`, que sai na Fase 2 junto com o nginx.
 
-## Fase 1 — Monorepo `loghub`
+## Fase 1 — Monorepo `loghub` ✅ (14/12/2026)
 
 - [x] Criar `LogHub-Open/loghub` (https://github.com/LogHub-Open/loghub/pull/1)
 - [x] Trazer `loghub-api` para `server/` e `loghub-ui` para `ui/` com `git subtree`, preservando o histórico (https://github.com/LogHub-Open/loghub/pull/1)
 - [x] CI com filtro por caminho (`server/**`, `ui/**`), juntando os dois `ci.yml` atuais (https://github.com/LogHub-Open/loghub/pull/1)
 - [x] `contract/log-event.schema.json`, gerado a partir de `dto/LogEvent.java` e testado no CI do server (https://github.com/LogHub-Open/loghub/pull/1)
-- [ ] Transferir as issues abertas (`loghub-api#19`, `loghub-ui#16`); fechar `loghub-ui#3`, que fica obsoleta
-- [ ] Arquivar `loghub-api` e `loghub-ui`, com o README apontando para o `loghub`
+- [x] Transferir as issues abertas (`loghub-api#19` → https://github.com/LogHub-Open/loghub/issues/2, `loghub-ui#16` → https://github.com/LogHub-Open/loghub/issues/3); fechar `loghub-ui#3`, que fica obsoleta (https://github.com/LogHub-Open/loghub/pull/1)
+- [x] Arquivar `loghub-api` e `loghub-ui`, com o README apontando para o `loghub` (https://github.com/LogHub-Open/loghub/pull/1)
 - [x] README de entrada do `loghub`: o que é, como rodar, como integrar (os detalhes vêm na Fase 6) (https://github.com/LogHub-Open/loghub/pull/1)
 
 **Pronto quando:** o CI do `loghub` passa e os repositórios antigos estão arquivados.
