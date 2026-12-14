@@ -23,8 +23,14 @@ docker build -t loghub .
 docker run -p 8080:8080 -v loghub-data:/data loghub    # UI e API em http://localhost:8080
 ```
 
-Variáveis: `LOGHUB_API_KEY` (padrão `loghub-dev-key-2024`) e `JAVA_OPTS` (padrão
-`-XX:MaxRAMPercentage=75`).
+Os dados ficam em SQLite no volume `/data`. Variáveis:
+
+| Variável | Padrão |
+|---|---|
+| `LOGHUB_API_KEY` | `loghub-dev-key-2024` |
+| `DATABASE_URL` | vazio (SQLite); para PostgreSQL, ex.: `jdbc:postgresql://host:5432/loghub` |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | vazios |
+| `JAVA_OPTS` | `-XX:MaxRAMPercentage=75` |
 
 ## Rodar em desenvolvimento
 

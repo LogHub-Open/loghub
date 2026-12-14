@@ -43,7 +43,7 @@ O **LogHub API** é o backend central de logs do ecossistema LogHub: recebe, per
 ## 🌟 Funcionalidades
 
 - ✅ Ingestão de logs via HTTP (JSON)
-- ✅ Persistência em banco relacional (H2 em dev/test, PostgreSQL em produção)
+- ✅ Persistência em banco relacional (H2 em dev/test; SQLite ou PostgreSQL em produção, schema por Flyway)
 - ✅ Consulta de logs com filtros e paginação
 - ✅ Autenticação simples via API Key
 
@@ -64,21 +64,13 @@ cd loghub-api
 
 A API estará disponível em `http://localhost:8080`.
 
-### Produção (profile `prod`, PostgreSQL)
+### Produção (sem profile)
 
 ```bash
-export DATABASE_URL=jdbc:postgresql://localhost:5432/loghub
-export DATABASE_USERNAME=loghub
-export DATABASE_PASSWORD=sua-senha
 export LOGHUB_API_KEY=sua-api-key-segura
-
-./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
-```
-
-## 🔐 Autenticação
-
-Todas as requisições para `/api/logs` devem incluir o header:
-
+# SQLite em /data/loghub.db por padrão; para PostgreSQL:
+export DATABASE_URL=jdbc:postgresql://localhost:5432/loghub DATABASE_USERNAME=loghub DATABASE_PASSWORD=sua-senha
+java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
 ```
 X-API-KEY: sua-api-key
 ```
@@ -97,7 +89,7 @@ X-API-KEY: sua-api-key
 |----------|--------------|
 | `dev` | `loghub-dev-key-2024` (padrão) |
 | `test` | `test-api-key` |
-| `prod` | Variável de ambiente `LOGHUB_API_KEY` |
+| sem profile | Variável de ambiente `LOGHUB_API_KEY` |
 
 | Código | Descrição |
 |--------|-----------|
@@ -215,7 +207,7 @@ GET /api/logs?application=minha-app&level=ERROR&page=0&size=10
 |---------|-------|-----------|
 | `dev` | H2 (memória) | Console disponível em `/h2-console` |
 | `test` | H2 (memória) | Para testes automatizados |
-| `prod` | PostgreSQL | Produção |
+| sem profile | SQLite (`/data/loghub.db`) ou PostgreSQL (`DATABASE_URL`) | Produção; migrações em `db/migration/{vendor}` |
 
 **Modelo de dados:**
 ```sql
@@ -271,7 +263,7 @@ src/main/java/io/loghub/loghub_api/
 **`application.properties`**
 ```properties
 loghub.api.key=${LOGHUB_API_KEY:loghub-dev-key-2024}
-spring.profiles.active=dev
+spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WAL&busy_timeout=5000}
 ```
 
 **Variáveis de ambiente (produção)**
@@ -279,9 +271,9 @@ spring.profiles.active=dev
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
 | `LOGHUB_API_KEY` | API Key para autenticação | ✅ |
-| `DATABASE_URL` | URL do PostgreSQL | ✅ |
-| `DATABASE_USERNAME` | Usuário do banco | ✅ |
-| `DATABASE_PASSWORD` | Senha do banco | ✅ |
+| `DATABASE_URL` | URL JDBC do PostgreSQL (sem ela, SQLite) | |
+| `DATABASE_USERNAME` | Usuário do banco | |
+| `DATABASE_PASSWORD` | Senha do banco | |
 
 ## 🧪 Testes
 
@@ -294,7 +286,7 @@ spring.profiles.active=dev
 
 ```bash
 ./mvnw clean package -DskipTests
-java -jar target/loghub-api-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
 ```
 
 ## 🐳 Docker
