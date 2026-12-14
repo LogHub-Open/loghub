@@ -79,6 +79,7 @@ java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
 |------|-----------|
 | `POST /api/logs` | `X-API-KEY`: chave da aplicação |
 | `POST /api/auth/login` | nenhuma (corpo `{"email", "password"}`; 10 falhas em 15 min por IP dão `429`) |
+| `GET/POST /api/applications`, `POST /api/applications/{id}/revoke` | sessão do admin (o `POST` devolve a chave uma única vez; nome repetido dá `409`) |
 | demais `/api/**` | sessão do admin (cookie `JSESSIONID`, `HttpOnly`, `SameSite=Lax`) |
 | `/health`, UI | nenhuma |
 

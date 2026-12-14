@@ -3,18 +3,11 @@ import { LogFiltersComponent } from '../components/LogFilters';
 import { LogTable } from '../components/LogTable';
 import { LogDetails } from '../components/LogDetails';
 import { loghubApi } from '../api/loghubApi';
-import { Button } from '../components/ui/Button';
-import logoMark from '../assets/logo-mark.svg';
 import type { LogEvent, LogFilters, PageResponse } from '../types/LogEvent';
 
 const PAGE_SIZE = 20;
 
-interface LogsPageProps {
-  email: string;
-  onLogout: () => void;
-}
-
-export function LogsPage({ email, onLogout }: LogsPageProps) {
+export function LogsPage() {
   const [logs, setLogs] = useState<LogEvent[]>([]);
   const [selectedLog, setSelectedLog] = useState<LogEvent | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -80,22 +73,7 @@ export function LogsPage({ email, onLogout }: LogsPageProps) {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)' }}>
-      {/* Header */}
-      <header style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: 'var(--space-4) var(--space-6)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          <img src={logoMark} alt="LogHub" style={{ width: 36, height: 36 }} />
-          <div>
-            <h1 style={{ color: 'var(--text-primary)', font: 'var(--text-h2)', fontFamily: 'var(--font-sans)' }}>LogHub</h1>
-            <p style={{ color: 'var(--text-tertiary)', font: 'var(--text-caption)', fontFamily: 'var(--font-sans)' }}>Visualização e diagnóstico de logs</p>
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-            <span style={{ color: 'var(--text-secondary)', font: 'var(--text-caption)', fontFamily: 'var(--font-sans)' }}>{email}</span>
-            <Button variant="secondary" size="sm" onClick={onLogout}>Sair</Button>
-          </div>
-        </div>
-      </header>
-
+    <div>
       {/* Main Content */}
       <main style={{ maxWidth: 1280, margin: '0 auto', padding: 'var(--space-6)' }}>
         {/* Filters */}

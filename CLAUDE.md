@@ -34,7 +34,8 @@ npm run lint && npm run build
 
 ## server
 
-Camadas: `controller/` (LogController `POST/GET /api/logs`, HealthController `/health`),
+Camadas: `controller/` (LogController `POST/GET /api/logs`, AuthController `/api/auth/*`,
+ApplicationController `/api/applications` (listar, criar, `/{id}/revoke`), HealthController `/health`),
 `service/`, `repository/` (Spring Data JPA), `entity/` (tabela `log_events`), `dto/`, `mapper/`,
 `filter/AuthFilter`, `config/{GlobalExceptionHandler,Bootstrap}`. `UiController` serve a SPA
 (fallback para `index.html`).
@@ -54,7 +55,8 @@ Camadas: `controller/` (LogController `POST/GET /api/logs`, HealthController `/h
 ## ui
 
 - Chama `/api` relativo, autenticada pelo cookie de sessão; sem sessão, `App` mostra `LoginPage`.
+  Sem router: `App` alterna `LogsPage` e `ApplicationsPage` pelo cabeçalho.
 - Todo HTTP passa por `src/api/loghubApi.ts`; não chame Axios direto nos componentes.
-- Usa `/auth/{me,login,logout}` e `GET /logs` (filtros `application`, `environment`, `level`, `from`, `to`) e `GET /logs/:id`.
+- Usa `/auth/{me,login,logout}`, `/applications` e `GET /logs` (filtros `application`, `environment`, `level`, `from`, `to`) e `GET /logs/:id`.
 - `vite` é alias de `rolldown-vite` via `overrides` no `package.json`: não "conserte".
 - Cores de nível: TRACE/DEBUG cinza, INFO azul, WARN amarelo, ERROR vermelho.
