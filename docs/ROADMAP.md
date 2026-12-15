@@ -149,19 +149,38 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 ## Fase 5 — SDKs plug and play
 
 **Java (`loghub-sdk-java`):**
-- [ ] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo)
-- [ ] Envio em lote (por tamanho ou por tempo) e chave por aplicação
-- [ ] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages
-- [ ] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json`
-- [ ] Fechar ou resolver `loghub-sdk#4`
+- [x] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo) — [#15](https://github.com/LogHub-Open/loghub-sdk-java/pull/15)
+- [x] Envio em lote (por tamanho ou por tempo) e chave por aplicação — [#16](https://github.com/LogHub-Open/loghub-sdk-java/pull/16), [#17](https://github.com/LogHub-Open/loghub-sdk-java/pull/17)
+- [x] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages — [#19](https://github.com/LogHub-Open/loghub-sdk-java/pull/19)
+- [x] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json` — [#18](https://github.com/LogHub-Open/loghub-sdk-java/pull/18)
+- [x] Fechar ou resolver `loghub-sdk#4` — fechado sem mudança ([#4](https://github.com/LogHub-Open/loghub-sdk-java/issues/4))
 
 **Node (`loghub-sdk-node`):**
-- [ ] Criar o repositório e o pacote `@loghub-open/pino` (transport, worker thread, lote, fila limitada que descarta, nunca lança erro)
-- [ ] Mapear níveis (fatal → ERROR) e `msg`/`time`/campos para `message`/`timestamp`/`metadata`
-- [ ] CI valida contra o schema; publicar no npm
-- [ ] Integrar no Comandou (`src/shared/lib/logger.ts`) como primeiro usuário real
+- [x] Criar o repositório e o pacote `@loghub-open/pino` (transport, worker thread, lote, fila limitada que descarta, nunca lança erro) — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
+- [x] Mapear níveis (fatal → ERROR) e `msg`/`time`/campos para `message`/`timestamp`/`metadata` — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
+- [x] CI valida contra o schema; publicar no npm — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1), [#2](https://github.com/LogHub-Open/loghub-sdk-node/pull/2)
+- [x] Integrar no Comandou (`src/shared/lib/logger.ts`) como primeiro usuário real — [Raiz-Labs/comandou-api#129](https://github.com/Raiz-Labs/comandou-api/pull/129)
 
 **Pronto quando:** integrar exige só instalar o pacote e adicionar uma linha de config com a URL e a chave.
+
+> Decisões (15/12/2026):
+> - Java: o groupId vira `io.github.loghub-open` (pom pai `loghub-sdk-java`), mas os pacotes Java
+>   continuam `io.loghub.*`, para não quebrar `logback.xml` e imports.
+> - Java: `application` passa a ser opcional (padrão vazio). A chave identifica a aplicação, e o
+>   antigo padrão `unknown` faria o servidor rejeitar todo evento.
+> - `loghub-sdk#4` fechado sem mudança: o match parcial é desejado e o custo é irrelevante perto
+>   do JSON e do HTTP.
+> - Os dois SDKs repetem o envio em 5xx e em erro de rede (500 ms e 2 s), como pede a nota da Fase 4.
+>   O Node não repete no shutdown, para caber nos 10 s que o pino espera o transport.
+> - Publicação nos dois SDKs por push de tag `v*`, com a versão tirada da tag. A primeira versão
+>   depende do mantenedor: namespace verificado no Central, chave GPG e secrets
+>   (`CENTRAL_USERNAME`, `CENTRAL_TOKEN`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`), e a org
+>   `loghub-open` no npm com o `NPM_TOKEN`.
+> - O logger do Comandou fica em `comandou-api`. O PR é rascunho até o `@loghub-open/pino` sair no
+>   npm, porque o lock só fecha depois. O teste de ponta a ponta (imagem `latest` local e o pacote
+>   via `npm pack`) mostrou na UI os logs do boot e de um 404, com metadata.
+> - Achado no contrato: o servidor gera `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
+>   ECMA-262. O teste do SDK Node tira o `(?s)`; o certo é o servidor gerar `\S`.
 
 ## Fase 6 — Release 0.1.0 e documentação
 
