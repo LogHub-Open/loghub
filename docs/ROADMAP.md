@@ -151,8 +151,8 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 **Java (`loghub-sdk-java`):**
 - [x] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo) — [#15](https://github.com/LogHub-Open/loghub-sdk-java/pull/15)
 - [x] Envio em lote (por tamanho ou por tempo) e chave por aplicação — [#16](https://github.com/LogHub-Open/loghub-sdk-java/pull/16), [#17](https://github.com/LogHub-Open/loghub-sdk-java/pull/17)
-- [x] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages — [#19](https://github.com/LogHub-Open/loghub-sdk-java/pull/19)
-- [x] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json` — [#18](https://github.com/LogHub-Open/loghub-sdk-java/pull/18)
+- [x] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages — [#19](https://github.com/LogHub-Open/loghub-sdk-java/pull/19), [#20](https://github.com/LogHub-Open/loghub-sdk-java/pull/20)
+- [x] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json` — [#18](https://github.com/LogHub-Open/loghub-sdk-java/pull/18), [#20](https://github.com/LogHub-Open/loghub-sdk-java/pull/20)
 - [x] Fechar ou resolver `loghub-sdk#4` — fechado sem mudança ([#4](https://github.com/LogHub-Open/loghub-sdk-java/issues/4))
 
 **Node (`loghub-sdk-node`):**
