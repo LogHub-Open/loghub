@@ -172,10 +172,14 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 >   do JSON e do HTTP.
 > - Os dois SDKs repetem o envio em 5xx e em erro de rede (500 ms e 2 s), como pede a nota da Fase 4.
 >   O Node não repete no shutdown, para caber nos 10 s que o pino espera o transport.
-> - Publicação nos dois SDKs por push de tag `v*`, com a versão tirada da tag. A primeira versão
->   depende do mantenedor: namespace verificado no Central, chave GPG e secrets
->   (`CENTRAL_USERNAME`, `CENTRAL_TOKEN`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`), e a org
->   `loghub-open` no npm com o `NPM_TOKEN`.
+> - Publicação nos dois SDKs por push de tag `v*`, com a versão tirada da tag. O namespace
+>   `io.github.loghub-open` (Central) e a org `loghub-open` (npm) estão criados. O Maven Central
+>   precisa da chave GPG e dos secrets (`CENTRAL_USERNAME`, `CENTRAL_TOKEN`, `GPG_PRIVATE_KEY`,
+>   `GPG_PASSPHRASE`).
+> - npm por trusted publishing (OIDC), sem `NPM_TOKEN`: o npm expira em 28/02/2027 os tokens que
+>   pulam o 2FA e publicam direto. O trusted publisher só é configurado num pacote que já existe,
+>   então a 0.1.0 sai à mão, com 2FA —
+>   [loghub-sdk-node#4](https://github.com/LogHub-Open/loghub-sdk-node/pull/4).
 > - O logger do Comandou fica em `comandou-api`. O PR é rascunho até o `@loghub-open/pino` sair no
 >   npm, porque o lock só fecha depois. O teste de ponta a ponta (imagem `latest` local e o pacote
 >   via `npm pack`) mostrou na UI os logs do boot e de um 404, com metadata.
