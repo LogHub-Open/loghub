@@ -94,8 +94,8 @@ nas configurações do pacote na org.
 
 - [x] Admin criado por `LOGHUB_ADMIN_EMAIL`/`LOGHUB_ADMIN_PASSWORD` ou pela tela de primeiro acesso (https://github.com/LogHub-Open/loghub/pull/9)
 - [x] Login da UI por sessão (cookie `HttpOnly`); a API key deixa de ir para o navegador (https://github.com/LogHub-Open/loghub/pull/9)
-- [ ] Tabela de aplicações, com uma chave de ingestão por aplicação (guardada como hash, exibida uma vez só)
-- [ ] Tela para criar, listar e revogar aplicações e chaves
+- [x] Tabela de aplicações, com uma chave de ingestão por aplicação (guardada como hash, exibida uma vez só) (https://github.com/LogHub-Open/loghub/pull/10)
+- [x] Tela para criar, listar e revogar aplicações e chaves (https://github.com/LogHub-Open/loghub/pull/10)
 - [x] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir (https://github.com/LogHub-Open/loghub/pull/9)
 - [x] Remover a chave global `LOGHUB_API_KEY` (https://github.com/LogHub-Open/loghub/pull/9)
 - [x] Remover `/env-config.js` (`UiController`), que até aqui entrega a chave global ao navegador (dívida da Fase 2) (https://github.com/LogHub-Open/loghub/pull/9)

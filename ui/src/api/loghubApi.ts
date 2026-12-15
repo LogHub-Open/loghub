@@ -1,6 +1,13 @@
 import axios from 'axios';
 import type { LogEvent, LogFilters, PageResponse } from '../types/LogEvent';
 
+export interface Application {
+  id: number;
+  name: string;
+  createdAt: string;
+  revokedAt: string | null;
+}
+
 // Autenticação pelo cookie de sessão (HttpOnly), que o navegador envia sozinho: mesma origem.
 const apiClient = axios.create({
   baseURL: '/api',
@@ -40,6 +47,19 @@ export const loghubApi = {
 
   async logout(): Promise<void> {
     await apiClient.post('/auth/logout');
+  },
+
+  async getApplications(): Promise<Application[]> {
+    return (await apiClient.get<Application[]>('/applications')).data;
+  },
+
+  /** Devolve a chave de ingestão, que o servidor não mostra de novo. */
+  async createApplication(name: string): Promise<string> {
+    return (await apiClient.post<{ key: string }>('/applications', { name })).data.key;
+  },
+
+  async revokeApplication(id: number): Promise<void> {
+    await apiClient.post(`/applications/${id}/revoke`);
   },
 
   async getLogs(filters?: LogFilters, page = 0, size = 20): Promise<PageResponse<LogEvent>> {

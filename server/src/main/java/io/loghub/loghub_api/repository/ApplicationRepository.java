@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface ApplicationRepository extends JpaRepository<ApplicationEntity, Long> {
     Optional<ApplicationEntity> findByKeyHashAndRevokedAtIsNull(String keyHash);
+
+    boolean existsByName(String name);
 }
