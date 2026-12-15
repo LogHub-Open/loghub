@@ -138,7 +138,7 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 - [ ] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo)
 - [ ] Envio em lote (por tamanho ou por tempo) e chave por aplicação
 - [ ] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages
-- [ ] CI valida os eventos gerados contra o `contract/log-event.schema.json`
+- [ ] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json`
 - [ ] Fechar ou resolver `loghub-sdk#4`
 
 **Node (`loghub-sdk-node`):**

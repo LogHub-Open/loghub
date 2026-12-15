@@ -1,11 +1,18 @@
 package io.loghub.loghub_api.controller;
 
+import io.loghub.loghub_api.LoghubApiApplication;
 import io.loghub.loghub_api.dto.*;
 import io.loghub.loghub_api.filter.AuthFilter;
 import io.loghub.loghub_api.service.LogEventService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -42,13 +49,24 @@ public class LogController {
     }
 
     static final int MAX_BYTES = 1024 * 1024;
-    static final int MAX_EVENTS = 1000;
+    public static final int MAX_EVENTS = 1000;
 
     /** Um evento (201 com o evento criado) ou um array de até 1.000 (200 com aceitos e rejeitados). */
+    @Operation(summary = "Ingere um evento ou um lote", security = @SecurityRequirement(name = LoghubApiApplication.API_KEY),
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, content = @Content(
+                    schema = @Schema(oneOf = LogEvent.class))), // + LogEventBatch: LoghubApiApplication
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Evento único gravado",
+                            content = @Content(schema = @Schema(implementation = LogEventResponse.class))),
+                    @ApiResponse(responseCode = "200", description = "Lote processado: aceitos e rejeitados (índice e motivo)",
+                            content = @Content(schema = @Schema(implementation = BatchResponse.class))),
+                    @ApiResponse(responseCode = "400", description = "Evento único inválido, JSON malformado ou lote fora de 1 a 1.000"),
+                    @ApiResponse(responseCode = "401", description = "X-API-KEY ausente ou inválida"),
+                    @ApiResponse(responseCode = "413", description = "Corpo acima de 1 MB")})
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> ingest(
-            HttpServletRequest request,
-            @RequestAttribute(AuthFilter.APPLICATION_ATTRIBUTE) String application
+            @Parameter(hidden = true) HttpServletRequest request,
+            @Parameter(hidden = true) @RequestAttribute(AuthFilter.APPLICATION_ATTRIBUTE) String application
     ) throws IOException {
         // Lê no máximo 1 MB + 1 byte: barra também corpo chunked, sem Content-Length.
         byte[] body = request.getInputStream().readNBytes(MAX_BYTES + 1);

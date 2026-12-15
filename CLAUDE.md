@@ -11,8 +11,11 @@ Code" na descrição ou nos comentários dos PRs.
 
 - `server/` — Spring Boot 3.5, Java 17, pacote `io.loghub.loghub_api`. Rode os comandos dentro dela.
 - `ui/` — React 19 + TypeScript + Vite + Tailwind 4 + Axios. Rode os comandos dentro dela.
-- `contract/log-event.schema.json` — contrato do evento de log. `LogEventSchemaTest` (server) quebra
-  se o schema e `dto/LogEvent.java` divergirem. Mudou o contrato? Atualize schema, DTO e
+- `contract/openapi.json` — OpenAPI 3.1 gerado do código (springdoc; Swagger UI em `/docs`, spec em
+  `/v3/api-docs`). `OpenApiContractTest` falha se o arquivo divergir do código: regere com
+  `mvn test -Dtest=OpenApiContractTest -Dopenapi.write=true` e commite. O contrato do evento é
+  `components.schemas.LogEvent`; `LogEventSchemaTest` confere que ele e o Bean Validation de
+  `dto/LogEvent.java` dão o mesmo veredito. Mudou o contrato? Atualize DTO, `openapi.json` e
   `ui/src/types/LogEvent.ts` juntos.
 - `Dockerfile` (raiz) — imagem única: build do `ui/`, `dist` em `static/` do Spring, jar. Heap por
   `JAVA_OPTS` (padrão `-XX:MaxRAMPercentage=75`).

@@ -11,7 +11,7 @@ Servidor de logs open source e self-hosted. Suas aplicações enviam logs estrut
 |---|---|
 | `server/` | API Spring Boot 3.5 (Java 17): ingestão e consulta de logs |
 | `ui/` | Interface React 19 + Vite + Tailwind |
-| `contract/` | `log-event.schema.json`: o contrato do evento de log (JSON Schema 2020-12) |
+| `contract/` | `openapi.json`: a API gerada do código; o evento de log é `components.schemas.LogEvent` |
 | `docs/` | Roadmap e documentação |
 
 Os SDKs ficam em repositórios separados por linguagem (ex.: [`loghub-sdk`](https://github.com/LogHub-Open/loghub-sdk) para Java).

@@ -1,5 +1,6 @@
 package io.loghub.loghub_api.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.loghub.loghub_api.entity.UserEntity;
 import io.loghub.loghub_api.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +42,7 @@ public class AuthController {
         this.users = users;
     }
 
+    @SecurityRequirements // aberto
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest body, HttpServletRequest request) {
         String ip = request.getRemoteAddr();

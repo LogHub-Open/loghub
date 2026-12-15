@@ -5,13 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SchemaLocation;
 import com.networknt.schema.SpecVersion;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.HashMap;
@@ -20,12 +19,12 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Keeps contract/log-event.schema.json and the LogEvent DTO in sync: every event must get
+ * Keeps components.schemas.LogEvent of contract/openapi.json and the LogEvent DTO in sync: every event must get
  * the same verdict from the JSON Schema and from Bean Validation.
  */
 class LogEventSchemaTest {
 
-    private static final Path SCHEMA = Path.of("../contract/log-event.schema.json");
+    private static final Path SPEC = Path.of("../contract/openapi.json");
 
     private final ObjectMapper mapper = new ObjectMapper()
             .findAndRegisterModules()
@@ -70,10 +69,8 @@ class LogEventSchemaTest {
     }
 
     private static JsonSchema loadSchema() {
-        try (InputStream in = Files.newInputStream(SCHEMA)) {
-            return JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(in);
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot read " + SCHEMA.toAbsolutePath(), e);
-        }
+        // OpenAPI 3.1 usa JSON Schema 2020-12; o ponteiro resolve os $ref (#/components/schemas/...).
+        return JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
+                .getSchema(SchemaLocation.of(SPEC.toAbsolutePath().normalize().toUri() + "#/components/schemas/LogEvent"));
     }
 }
