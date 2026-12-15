@@ -181,8 +181,7 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 >   via `npm pack`) mostrou na UI os logs do boot e de um 404, com metadata.
 > - Achado no contrato: o servidor gerava `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
 >   ECMA-262. Corrigido para `[\s\S]*\S[\s\S]*`, que vale nos dois dialetos —
->   [#16](https://github.com/LogHub-Open/loghub/pull/16). Enquanto o #16 não entra, o teste do SDK
->   Node tira o `(?s)`; depois, essa linha do teste vira no-op e pode sair.
+>   [#16](https://github.com/LogHub-Open/loghub/pull/16).
 
 ## Fase 6 — Release 0.1.0 e documentação
 
