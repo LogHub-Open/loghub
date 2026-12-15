@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class LogEventService {
@@ -31,6 +32,17 @@ public class LogEventService {
         entity.setApplication(application);
         LogEventEntity saved = repository.save(entity);
         return mapper.toResponse(saved);
+    }
+
+    /** Um commit por lote: no SQLite é isso que pesa, não o número de INSERTs. */
+    @Transactional
+    public void ingestAll(List<LogEvent> events, String application) {
+        // ponytail: IDENTITY desliga o batch de JDBC do Hibernate; JdbcTemplate.batchUpdate se o volume pedir.
+        repository.saveAll(events.stream().map(e -> {
+            LogEventEntity entity = mapper.toEntity(e);
+            entity.setApplication(application);
+            return entity;
+        }).toList());
     }
 
     @Transactional(readOnly = true)

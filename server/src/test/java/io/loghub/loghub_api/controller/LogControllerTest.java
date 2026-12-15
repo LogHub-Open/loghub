@@ -339,6 +339,67 @@ class LogControllerTest {
         };
     }
 
+    @Test
+    @DisplayName("POST /api/logs - Should accept a batch and report rejected events by index")
+    void shouldReportMixedBatch() throws Exception {
+        String batch = "[" + objectMapper.writeValueAsString(createValidLogEvent()) + ","
+                + "{\"environment\":\"dev\",\"level\":\"INFO\",\"timestamp\":\"2026-01-01T00:00:00Z\"},"
+                + objectMapper.writeValueAsString(new LogEvent("someone-else", "dev", LogLevel.INFO, "hi",
+                        Instant.now(), null, null, null)) + ","
+                + "{\"environment\":\"dev\",\"level\":\"NOPE\",\"message\":\"x\",\"timestamp\":\"2026-01-01T00:00:00Z\"},"
+                + "42]";
+
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batch))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accepted").value(1))
+                .andExpect(jsonPath("$.rejected[*].index", contains(1, 2, 3, 4)))
+                .andExpect(jsonPath("$.rejected[0].reason").value("message: Message is required"))
+                .andExpect(jsonPath("$.rejected[1].reason", containsString("must match")));
+        org.assertj.core.api.Assertions.assertThat(repository.count()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("POST /api/logs - Should store a batch of 500 events in one request")
+    void shouldStoreBatchOf500() throws Exception {
+        String event = objectMapper.writeValueAsString(createValidLogEvent());
+        String batch = "[" + String.join(",", java.util.Collections.nCopies(500, event)) + "]";
+
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batch))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accepted").value(500))
+                .andExpect(jsonPath("$.rejected", hasSize(0)));
+        org.assertj.core.api.Assertions.assertThat(repository.count()).isEqualTo(500);
+    }
+
+    @Test
+    @DisplayName("POST /api/logs - Should enforce event count and body size limits")
+    void shouldEnforceBatchLimits() throws Exception {
+        String event = objectMapper.writeValueAsString(createValidLogEvent());
+
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[" + String.join(",", java.util.Collections.nCopies(1001, event)) + "]"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[]"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[\"" + "x".repeat(LogController.MAX_BYTES) + "\"]"))
+                .andExpect(status().isPayloadTooLarge());
+        org.assertj.core.api.Assertions.assertThat(repository.count()).isZero();
+    }
+
     private LogEvent createValidLogEvent() {
         return new LogEvent(
                 "default",
