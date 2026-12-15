@@ -151,14 +151,14 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 **Java (`loghub-sdk-java`):**
 - [x] Renomear `loghub-sdk` para `loghub-sdk-java` (o GitHub redireciona o nome antigo) — [#15](https://github.com/LogHub-Open/loghub-sdk-java/pull/15)
 - [x] Envio em lote (por tamanho ou por tempo) e chave por aplicação — [#16](https://github.com/LogHub-Open/loghub-sdk-java/pull/16), [#17](https://github.com/LogHub-Open/loghub-sdk-java/pull/17)
-- [x] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages — [#19](https://github.com/LogHub-Open/loghub-sdk-java/pull/19)
-- [x] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json` — [#18](https://github.com/LogHub-Open/loghub-sdk-java/pull/18)
+- [x] Publicar no Maven Central (namespace `io.github.loghub-open`, assinatura GPG, `central-publishing-maven-plugin`) em vez do GitHub Packages — [#19](https://github.com/LogHub-Open/loghub-sdk-java/pull/19), [#20](https://github.com/LogHub-Open/loghub-sdk-java/pull/20)
+- [x] CI valida os eventos gerados contra `components.schemas.LogEvent` do `contract/openapi.json` — [#18](https://github.com/LogHub-Open/loghub-sdk-java/pull/18), [#20](https://github.com/LogHub-Open/loghub-sdk-java/pull/20)
 - [x] Fechar ou resolver `loghub-sdk#4` — fechado sem mudança ([#4](https://github.com/LogHub-Open/loghub-sdk-java/issues/4))
 
 **Node (`loghub-sdk-node`):**
 - [x] Criar o repositório e o pacote `@loghub-open/pino` (transport, worker thread, lote, fila limitada que descarta, nunca lança erro) — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
 - [x] Mapear níveis (fatal → ERROR) e `msg`/`time`/campos para `message`/`timestamp`/`metadata` — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
-- [x] CI valida contra o schema; publicar no npm — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1), [#2](https://github.com/LogHub-Open/loghub-sdk-node/pull/2)
+- [x] CI valida contra o schema; publicar no npm — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1), [#2](https://github.com/LogHub-Open/loghub-sdk-node/pull/2), [#3](https://github.com/LogHub-Open/loghub-sdk-node/pull/3)
 - [x] Integrar no Comandou (`src/shared/lib/logger.ts`) como primeiro usuário real — [Raiz-Labs/comandou-api#129](https://github.com/Raiz-Labs/comandou-api/pull/129)
 
 **Pronto quando:** integrar exige só instalar o pacote e adicionar uma linha de config com a URL e a chave.
@@ -179,8 +179,9 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 > - O logger do Comandou fica em `comandou-api`. O PR é rascunho até o `@loghub-open/pino` sair no
 >   npm, porque o lock só fecha depois. O teste de ponta a ponta (imagem `latest` local e o pacote
 >   via `npm pack`) mostrou na UI os logs do boot e de um 404, com metadata.
-> - Achado no contrato: o servidor gera `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
->   ECMA-262. O teste do SDK Node tira o `(?s)`; o certo é o servidor gerar `\S`.
+> - Achado no contrato: o servidor gerava `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
+>   ECMA-262. Corrigido para `[\s\S]*\S[\s\S]*`, que vale nos dois dialetos —
+>   [#16](https://github.com/LogHub-Open/loghub/pull/16).
 
 ## Fase 6 — Release 0.1.0 e documentação
 
