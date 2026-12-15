@@ -9,21 +9,42 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class LogEventService {
 
+    private static final Logger log = LoggerFactory.getLogger(LogEventService.class);
+
     private final LogEventRepository repository;
     private final LogEventMapper mapper;
+    private final int retentionDays;
 
-    public LogEventService(LogEventRepository repository, LogEventMapper mapper) {
+    public LogEventService(LogEventRepository repository, LogEventMapper mapper,
+                           @Value("${loghub.retention.days}") int retentionDays) {
         this.repository = repository;
         this.mapper = mapper;
+        this.retentionDays = retentionDays;
+    }
+
+    /** Apaga eventos com timestamp mais antigo que LOGHUB_RETENTION_DAYS (0 desliga). */
+    @Scheduled(cron = "${loghub.retention.cron}")
+    @Transactional
+    public void purgeExpired() {
+        if (retentionDays <= 0) {
+            return;
+        }
+        int deleted = repository.deleteOlderThan(Instant.now().minus(retentionDays, ChronoUnit.DAYS));
+        log.info("Retention: deleted {} log events older than {} days", deleted, retentionDays);
     }
 
     @Transactional
