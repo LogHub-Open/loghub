@@ -45,6 +45,8 @@ class LogEventSchemaTest {
                 null, null, null), true);
         assertVerdict(new LogEvent(null, "prod", LogLevel.INFO, "ok", Instant.now(),
                 null, null, null), true);
+        assertVerdict(new LogEvent("multi\nline", "prod", LogLevel.INFO, "ok", Instant.now(),
+                null, null, null), true);
     }
 
     @Test
@@ -54,6 +56,7 @@ class LogEventSchemaTest {
         for (int i = 0; i <= 50; i++) tooMuchMetadata.put("k" + i, i);
 
         assertVerdict(new LogEvent(" ", "prod", LogLevel.INFO, "ok", now, null, null, null), false);
+        assertVerdict(new LogEvent(" \n ", "prod", LogLevel.INFO, "ok", now, null, null, null), false);
         assertVerdict(new LogEvent("orders", null, LogLevel.INFO, "ok", now, null, null, null), false);
         assertVerdict(new LogEvent("orders", "prod", null, "ok", now, null, null, null), false);
         assertVerdict(new LogEvent("orders", "prod", LogLevel.INFO, "x".repeat(10001), now, null, null, null), false);
