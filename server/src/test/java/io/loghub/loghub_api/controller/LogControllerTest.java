@@ -13,7 +13,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.Instant;
 import java.util.Map;
@@ -80,7 +83,7 @@ class LogControllerTest {
                         .content(objectMapper.writeValueAsString(logEvent)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.application").value("test-app"))
+                .andExpect(jsonPath("$.application").value("default"))
                 .andExpect(jsonPath("$.environment").value("dev"))
                 .andExpect(jsonPath("$.level").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Test error message"));
@@ -91,7 +94,7 @@ class LogControllerTest {
     void shouldReturn400WhenRequiredFieldsMissing() throws Exception {
         String invalidPayload = """
                 {
-                    "application": "test-app"
+                    "application": "default"
                 }
                 """;
 
@@ -116,7 +119,7 @@ class LogControllerTest {
         }
 
         mockMvc.perform(get("/api/logs")
-                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .session(admin())
                         .param("page", "0")
                         .param("size", "10"))
                 .andExpect(status().isOk())
@@ -131,7 +134,7 @@ class LogControllerTest {
     void shouldFilterByApplication() throws Exception {
         // Create log with specific application
         LogEvent logEvent = new LogEvent(
-                "specific-app",
+                null,
                 "prod",
                 LogLevel.WARN,
                 "Warning message",
@@ -147,11 +150,17 @@ class LogControllerTest {
                 .content(objectMapper.writeValueAsString(logEvent)));
 
         mockMvc.perform(get("/api/logs")
-                        .header(API_KEY_HEADER, VALID_API_KEY)
-                        .param("application", "specific-app"))
+                        .session(admin())
+                        .param("application", "default"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].application").value("specific-app"));
+                .andExpect(jsonPath("$.content[0].application").value("default"));
+
+        mockMvc.perform(get("/api/logs")
+                        .session(admin())
+                        .param("application", "other"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
     }
 
     @Test
@@ -159,7 +168,7 @@ class LogControllerTest {
     void shouldFilterByLevel() throws Exception {
         // Create ERROR log
         LogEvent errorLog = new LogEvent(
-                "test-app",
+                "default",
                 "dev",
                 LogLevel.ERROR,
                 "Error message",
@@ -171,7 +180,7 @@ class LogControllerTest {
 
         // Create INFO log
         LogEvent infoLog = new LogEvent(
-                "test-app",
+                "default",
                 "dev",
                 LogLevel.INFO,
                 "Info message",
@@ -192,7 +201,7 @@ class LogControllerTest {
                 .content(objectMapper.writeValueAsString(infoLog)));
 
         mockMvc.perform(get("/api/logs")
-                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .session(admin())
                         .param("level", "ERROR"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
@@ -205,11 +214,11 @@ class LogControllerTest {
         Instant now = Instant.now();
 
         LogEvent oldLog = new LogEvent(
-                "test-app", "dev", LogLevel.INFO, "Old message",
+                "default", "dev", LogLevel.INFO, "Old message",
                 now.minusSeconds(3600), null, null, null
         );
         LogEvent recentLog = new LogEvent(
-                "test-app", "dev", LogLevel.INFO, "Recent message",
+                "default", "dev", LogLevel.INFO, "Recent message",
                 now, null, null, null
         );
 
@@ -224,7 +233,7 @@ class LogControllerTest {
                 .content(objectMapper.writeValueAsString(recentLog)));
 
         mockMvc.perform(get("/api/logs")
-                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .session(admin())
                         .param("from", now.minusSeconds(60).toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
@@ -240,19 +249,99 @@ class LogControllerTest {
     }
 
     @Test
-    @DisplayName("UI routes - Should serve SPA and runtime config without API key")
-    void shouldServeUiWithoutApiKey() throws Exception {
+    @DisplayName("UI routes - Should serve SPA without login and no longer expose env-config.js")
+    void shouldServeUiWithoutLogin() throws Exception {
         mockMvc.perform(get("/logs"))
                 .andExpect(forwardedUrl("/index.html"));
         mockMvc.perform(get("/env-config.js"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("POST /api/logs - Should fill application from the API key when omitted")
+    void shouldFillApplicationFromKey() throws Exception {
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"environment": "dev", "level": "INFO", "message": "hi",
+                                 "timestamp": "2026-01-01T00:00:00Z"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.application").value("default"));
+    }
+
+    @Test
+    @DisplayName("POST /api/logs - Should return 400 when application differs from the API key's")
+    void shouldRejectApplicationMismatch() throws Exception {
+        LogEvent logEvent = new LogEvent("someone-else", "dev", LogLevel.INFO, "hi", Instant.now(),
+                null, null, null);
+
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(logEvent)))
+                .andExpect(status().isBadRequest());
+        org.assertj.core.api.Assertions.assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("GET /api/logs - Should require a session, not an API key")
+    void shouldRequireSessionForQueries() throws Exception {
+        mockMvc.perform(get("/api/logs"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/logs").header(API_KEY_HEADER, VALID_API_KEY))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Auth - Login opens a session that /me and logout use")
+    void shouldLoginAndLogout() throws Exception {
+        MockHttpSession session = admin();
+        mockMvc.perform(get("/api/auth/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-cache"))
-                .andExpect(content().string("window.__ENV__ = {\"LOGHUB_API_KEY\":\"" + VALID_API_KEY + "\"};\n"));
+                .andExpect(jsonPath("$.email").value("admin"));
+        mockMvc.perform(post("/api/auth/logout").session(session))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Auth - Wrong password is 401 and repeated failures are 429")
+    void shouldRateLimitFailedLogins() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            mockMvc.perform(login("wrong").with(fromIp("10.0.0.9")))
+                    .andExpect(status().isUnauthorized());
+        }
+        mockMvc.perform(login("admin").with(fromIp("10.0.0.9")))
+                .andExpect(status().isTooManyRequests());
+        mockMvc.perform(login("admin").with(fromIp("10.0.0.10")))
+                .andExpect(status().isOk());
+    }
+
+    private MockHttpSession admin() throws Exception {
+        return (MockHttpSession) mockMvc.perform(login("admin"))
+                .andExpect(status().isOk())
+                .andReturn().getRequest().getSession(false);
+    }
+
+    private static MockHttpServletRequestBuilder login(String password) {
+        return post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"admin\", \"password\": \"" + password + "\"}");
+    }
+
+    private static RequestPostProcessor fromIp(String ip) {
+        return request -> {
+            request.setRemoteAddr(ip);
+            return request;
+        };
     }
 
     private LogEvent createValidLogEvent() {
         return new LogEvent(
-                "test-app",
+                "default",
                 "dev",
                 LogLevel.ERROR,
                 "Test error message",

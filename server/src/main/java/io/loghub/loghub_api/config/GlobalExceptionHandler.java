@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.ErrorResponse;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -56,6 +57,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
+        // 404 de asset, 400 de ResponseStatusException etc.: mantém o status que a exceção já traz.
+        if (ex instanceof ErrorResponse errorResponse) {
+            HttpStatus status = HttpStatus.valueOf(errorResponse.getStatusCode().value());
+            Map<String, Object> response = new HashMap<>();
+            response.put("timestamp", Instant.now());
+            response.put("status", status.value());
+            response.put("error", status.getReasonPhrase());
+            response.put("message", errorResponse.getBody().getDetail());
+            return ResponseEntity.status(status).body(response);
+        }
+
         log.error("Unhandled exception while processing request", ex);
 
         Map<String, Object> response = new HashMap<>();

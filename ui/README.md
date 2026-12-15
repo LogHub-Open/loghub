@@ -78,7 +78,7 @@ O aplicativo estará disponível em `http://localhost:5173`.
 
 ## ⚙️ Configuração
 
-A UI chama `/api` relativo. Em dev, o Vite faz proxy de `/api` e `/env-config.js` para o
+A UI chama `/api` relativo. Em dev, o Vite faz proxy de `/api` para o
 server em `localhost:8080`; em produção, o Spring serve a UI (ver `Dockerfile` na raiz).
 
 ### Scripts Disponíveis

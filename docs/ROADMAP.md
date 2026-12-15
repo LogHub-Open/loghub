@@ -92,15 +92,15 @@ nas configurações do pacote na org.
 
 ## Fase 3 — Autenticação de verdade
 
-- [ ] Admin criado por `LOGHUB_ADMIN_EMAIL`/`LOGHUB_ADMIN_PASSWORD` ou pela tela de primeiro acesso
-- [ ] Login da UI por sessão (cookie `HttpOnly`); a API key deixa de ir para o navegador
+- [x] Admin criado por `LOGHUB_ADMIN_EMAIL`/`LOGHUB_ADMIN_PASSWORD` ou pela tela de primeiro acesso (https://github.com/LogHub-Open/loghub/pull/9)
+- [x] Login da UI por sessão (cookie `HttpOnly`); a API key deixa de ir para o navegador (https://github.com/LogHub-Open/loghub/pull/9)
 - [ ] Tabela de aplicações, com uma chave de ingestão por aplicação (guardada como hash, exibida uma vez só)
 - [ ] Tela para criar, listar e revogar aplicações e chaves
-- [ ] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir
-- [ ] Remover a chave global `LOGHUB_API_KEY`
-- [ ] Remover `/env-config.js` (`UiController`), que até aqui entrega a chave global ao navegador (dívida da Fase 2)
-- [ ] Nenhuma credencial padrão em produção: remover `loghub-dev-key-2024` da imagem, do `docker-compose.yml` e do README (o valor fixo só pode existir nos perfis `dev`/`test`)
-- [ ] Primeiro boot sem credencial configurada: gerar uma chave aleatória (`SecureRandom`, ≥ 32 bytes) para uma aplicação inicial `default`, e uma senha aleatória para o admin se `LOGHUB_ADMIN_PASSWORD` não estiver definida; registrar as duas **uma única vez** no log do container (`docker logs`), guardando só o hash no banco
+- [x] A chave identifica a aplicação: o campo `application` do evento passa a ser opcional e não pode divergir (https://github.com/LogHub-Open/loghub/pull/9)
+- [x] Remover a chave global `LOGHUB_API_KEY` (https://github.com/LogHub-Open/loghub/pull/9)
+- [x] Remover `/env-config.js` (`UiController`), que até aqui entrega a chave global ao navegador (dívida da Fase 2) (https://github.com/LogHub-Open/loghub/pull/9)
+- [x] Nenhuma credencial padrão em produção: remover `loghub-dev-key-2024` da imagem, do `docker-compose.yml` e do README (o valor fixo só pode existir nos perfis `dev`/`test`) (https://github.com/LogHub-Open/loghub/pull/9)
+- [x] Primeiro boot sem credencial configurada: gerar uma chave aleatória (`SecureRandom`, ≥ 32 bytes) para uma aplicação inicial `default`, e uma senha aleatória para o admin se `LOGHUB_ADMIN_PASSWORD` não estiver definida; registrar as duas **uma única vez** no log do container (`docker logs`), guardando só o hash no banco (https://github.com/LogHub-Open/loghub/pull/9)
 
 **Pronto quando:** revogar a chave de uma aplicação bloqueia só ela, nenhuma chave aparece no
 código da página, e um `docker run` sem variáveis não aceita nenhuma chave conhecida publicamente.
@@ -108,6 +108,12 @@ código da página, e um `docker run` sem variáveis não aceita nenhuma chave c
 > Decisão (14/12/2026): a chave gerada no primeiro boot é a da aplicação `default`, não uma
 > chave global, para não contrariar o item "Remover a chave global". Assim `docker run` + `curl`
 > continua funcionando de imediato, com a chave lida no `docker logs`.
+
+**Decisões da execução (14/12/2026):** não há tela de primeiro acesso: numa instância exposta, quem
+chegasse primeiro viraria admin. O admin vem de `LOGHUB_ADMIN_PASSWORD` (aplicada a cada boot) ou de
+uma senha gerada no primeiro boot e mostrada uma vez no log. Login com filtro próprio (`AuthFilter`)
+e `HttpSession`, sem Spring Security: só `spring-security-crypto` (BCrypt). `SameSite=Lax` cobre CSRF.
+Chave com `application` divergente: 400. Rate limit do login: 10 falhas em 15 min por IP, em memória.
 
 ## Fase 4 — Ingestão em lote e limpeza
 

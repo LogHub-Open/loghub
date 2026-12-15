@@ -1,21 +1,18 @@
 import axios from 'axios';
 import type { LogEvent, LogFilters, PageResponse } from '../types/LogEvent';
 
-declare global {
-  interface Window {
-    __ENV__?: {
-      LOGHUB_API_KEY?: string;
-    };
-  }
-}
-
-// window.__ENV__ vem de /env-config.js, servido pelo Spring (UiController). Sai na Fase 3.
+// Autenticação pelo cookie de sessão (HttpOnly), que o navegador envia sozinho: mesma origem.
 const apiClient = axios.create({
-  baseURL: '/api/logs',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-API-KEY': window.__ENV__?.LOGHUB_API_KEY ?? '',
-  },
+  baseURL: '/api',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// Sessão expirou no meio do uso: recarrega, e o App mostra o login.
+apiClient.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401 && !error.config?.url?.startsWith('/auth/')) {
+    window.location.reload();
+  }
+  return Promise.reject(error);
 });
 
 // Converte datetime-local para ISO Instant string
@@ -26,6 +23,25 @@ function toInstant(dateTimeLocal: string): string {
 }
 
 export const loghubApi = {
+  /** E-mail do admin logado, ou null sem sessão. */
+  async me(): Promise<string | null> {
+    try {
+      const response = await apiClient.get<{ email: string }>('/auth/me');
+      return response.data.email;
+    } catch {
+      return null;
+    }
+  },
+
+  async login(email: string, password: string): Promise<string> {
+    const response = await apiClient.post<{ email: string }>('/auth/login', { email, password });
+    return response.data.email;
+  },
+
+  async logout(): Promise<void> {
+    await apiClient.post('/auth/logout');
+  },
+
   async getLogs(filters?: LogFilters, page = 0, size = 20): Promise<PageResponse<LogEvent>> {
     const params = new URLSearchParams();
 
@@ -48,7 +64,7 @@ export const loghubApi = {
     params.append('page', page.toString());
     params.append('size', size.toString());
 
-    const response = await apiClient.get<PageResponse<LogEvent>>('', { params });
+    const response = await apiClient.get<PageResponse<LogEvent>>('/logs', { params });
     return { ...response.data, content: response.data.content ?? [] };
   },
 };

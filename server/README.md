@@ -45,7 +45,7 @@ O **LogHub API** é o backend central de logs do ecossistema LogHub: recebe, per
 - ✅ Ingestão de logs via HTTP (JSON)
 - ✅ Persistência em banco relacional (H2 em dev/test; SQLite ou PostgreSQL em produção, schema por Flyway)
 - ✅ Consulta de logs com filtros e paginação
-- ✅ Autenticação simples via API Key
+- ✅ Chave de ingestão por aplicação (`X-API-KEY`) e login do admin por sessão
 
 ## 📦 Instalação
 
@@ -67,33 +67,30 @@ A API estará disponível em `http://localhost:8080`.
 ### Produção (sem profile)
 
 ```bash
-export LOGHUB_API_KEY=sua-api-key-segura
+export LOGHUB_ADMIN_PASSWORD=sua-senha   # opcional: sem ela, o primeiro boot gera uma e a mostra no log
 # SQLite em /data/loghub.db por padrão; para PostgreSQL:
 export DATABASE_URL=jdbc:postgresql://localhost:5432/loghub DATABASE_USERNAME=loghub DATABASE_PASSWORD=sua-senha
 java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
 ```
-X-API-KEY: sua-api-key
-```
 
-### Rotas públicas (sem autenticação)
+## 🔐 Autenticação
 
-| Rota | Descrição |
+| Rota | Credencial |
 |------|-----------|
-| `/` | Informações da API |
-| `/health` | Health check |
-| `/h2-console/**` | Console do H2 (apenas em dev) |
+| `POST /api/logs` | `X-API-KEY`: chave da aplicação |
+| `POST /api/auth/login` | nenhuma (corpo `{"email", "password"}`; 10 falhas em 15 min por IP dão `429`) |
+| demais `/api/**` | sessão do admin (cookie `JSESSIONID`, `HttpOnly`, `SameSite=Lax`) |
+| `/health`, UI | nenhuma |
 
-### Configuração por ambiente
-
-| Ambiente | Configuração |
-|----------|--------------|
-| `dev` | `loghub-dev-key-2024` (padrão) |
-| `test` | `test-api-key` |
-| sem profile | Variável de ambiente `LOGHUB_API_KEY` |
+No primeiro boot sem credenciais, o servidor cria o admin (senha aleatória, se
+`LOGHUB_ADMIN_PASSWORD` não estiver definida) e a aplicação `default` com uma chave aleatória.
+As duas aparecem **uma única vez** no log; o banco guarda só o hash (BCrypt para a senha,
+SHA-256 para a chave). Valores fixos só nos perfis `dev` e `test` (`admin`/`admin` e a chave em
+`application-{dev,test}.properties`).
 
 | Código | Descrição |
 |--------|-----------|
-| `401` | API Key ausente ou inválida |
+| `401` | Chave ausente, inválida ou revogada; ou sem sessão |
 
 ## 📡 Endpoints
 
@@ -141,16 +138,16 @@ X-API-KEY: sua-api-key
 }
 ```
 
-**Campos obrigatórios:** `application`, `environment`, `level` (`TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), `message`, `timestamp` (ISO-8601 UTC)
-**Campos opcionais:** `traceId`, `metadata`, `sdk`
+**Campos obrigatórios:** `environment`, `level` (`TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`), `message`, `timestamp` (ISO-8601 UTC)
+**Campos opcionais:** `application` (a chave já identifica a aplicação; se vier, precisa ser igual), `traceId`, `metadata`, `sdk`
 
 **Respostas**
 
 | Código | Descrição |
 |--------|-----------|
 | `201` | Log criado com sucesso |
-| `400` | Payload inválido |
-| `401` | API Key ausente ou inválida |
+| `400` | Payload inválido, ou `application` diferente da aplicação da chave |
+| `401` | Chave ausente, inválida ou revogada |
 
 ---
 
@@ -158,7 +155,7 @@ X-API-KEY: sua-api-key
 
 ```http
 GET /api/logs
-X-API-KEY: sua-api-key
+Cookie: JSESSIONID=...   # sessão do login
 ```
 
 **Query Parameters** (todos opcionais)
@@ -252,7 +249,7 @@ src/main/java/io/loghub/loghub_api/
 ├── mapper/
 │   └── LogEventMapper.java          # Conversão DTO ↔ Entity
 ├── filter/
-│   └── ApiKeyFilter.java            # Autenticação
+│   └── AuthFilter.java              # Chave de ingestão e sessão
 ├── config/
 │   └── GlobalExceptionHandler.java  # Tratamento de erros
 └── LoghubApiApplication.java        # Classe principal
@@ -262,7 +259,8 @@ src/main/java/io/loghub/loghub_api/
 
 **`application.properties`**
 ```properties
-loghub.api.key=${LOGHUB_API_KEY:loghub-dev-key-2024}
+loghub.admin.email=${LOGHUB_ADMIN_EMAIL:admin}
+loghub.admin.password=${LOGHUB_ADMIN_PASSWORD:}
 spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WAL&busy_timeout=5000}
 ```
 
@@ -270,7 +268,8 @@ spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WA
 
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
-| `LOGHUB_API_KEY` | API Key para autenticação | ✅ |
+| `LOGHUB_ADMIN_EMAIL` | Login do admin (padrão `admin`) | |
+| `LOGHUB_ADMIN_PASSWORD` | Senha do admin, aplicada a cada boot (sem ela, gerada no primeiro boot) | |
 | `DATABASE_URL` | URL JDBC do PostgreSQL (sem ela, SQLite) | |
 | `DATABASE_USERNAME` | Usuário do banco | |
 | `DATABASE_PASSWORD` | Senha do banco | |

@@ -26,8 +26,9 @@ public class LogEventService {
     }
 
     @Transactional
-    public LogEventResponse ingest(LogEvent logEvent) {
+    public LogEventResponse ingest(LogEvent logEvent, String application) {
         LogEventEntity entity = mapper.toEntity(logEvent);
+        entity.setApplication(application);
         LogEventEntity saved = repository.save(entity);
         return mapper.toResponse(saved);
     }
