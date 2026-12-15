@@ -13,7 +13,8 @@ import java.util.Map;
 public record LogEvent(
         // Opcional: a chave identifica a aplicação. Se vier, precisa bater com ela.
         @Schema(types = {"string", "null"}, description = "Opcional: a X-API-KEY identifica a aplicação. Se vier, precisa ser o nome dela.")
-        @Pattern(regexp = "(?s).*\\S.*", message = "Application must not be blank")
+        // [\s\S] em vez de (?s): a regex vai para o OpenAPI e precisa valer também em ECMA-262 (JSON Schema)
+        @Pattern(regexp = "[\\s\\S]*\\S[\\s\\S]*", message = "Application must not be blank")
         String application,
 
         @Schema(pattern = "\\S")

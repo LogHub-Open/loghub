@@ -378,7 +378,7 @@
           "application" : {
             "type" : [ "string", "null" ],
             "description" : "Opcional: a X-API-KEY identifica a aplicação. Se vier, precisa ser o nome dela.",
-            "pattern" : "(?s).*\\S.*"
+            "pattern" : "[\\s\\S]*\\S[\\s\\S]*"
           },
           "environment" : {
             "type" : "string",
