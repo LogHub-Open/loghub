@@ -50,6 +50,8 @@ ApplicationController `/api/applications` (listar, criar, `/{id}/revoke`), Healt
   ativado só pelo `mvn spring-boot:run`), `test` (H2, chave `test-api-key`, admin/admin, `ddl-auto=validate`).
 - Schema só por Flyway: `db/migration/{postgresql,sqlite}/`. Mudou o schema? Nova `V<n>` nas duas
   pastas (o H2 roda a do PostgreSQL).
+- Retenção: `LogEventService.purgeExpired` (`@Scheduled`) apaga eventos mais velhos que
+  `LOGHUB_RETENTION_DAYS` (padrão 14, `0` desliga); `LOGHUB_RETENTION_CRON` (padrão `0 0 3 * * *`).
 - Sem CORS: UI e API têm a mesma origem (em dev, pelo proxy do Vite).
 
 ## ui

@@ -119,7 +119,7 @@ Chave com `application` divergente: 400. Rate limit do login: 10 falhas em 15 mi
 
 - [x] `POST /api/logs` aceita um evento ou um array (limite de eventos e de bytes por request): até 1.000 eventos e 1 MB — [#11](https://github.com/LogHub-Open/loghub/pull/11)
 - [x] Resposta do lote: aceitos e rejeitados, com o motivo (200 com `accepted` e `rejected[{index, reason}]`) — [#11](https://github.com/LogHub-Open/loghub/pull/11)
-- [ ] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza
+- [x] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza (`LOGHUB_RETENTION_CRON` antecipa em teste) — [#12](https://github.com/LogHub-Open/loghub/pull/12)
 - [ ] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite
 - [ ] OpenAPI gerado do código: `springdoc-openapi` no server, Swagger UI em `/docs` e spec em `/v3/api-docs`
 - [ ] `contract/openapi.json` commitado; o CI regera e falha se o arquivo estiver diferente

@@ -400,6 +400,27 @@ class LogControllerTest {
         org.assertj.core.api.Assertions.assertThat(repository.count()).isZero();
     }
 
+    @Autowired
+    private io.loghub.loghub_api.service.LogEventService service;
+
+    @Test
+    @DisplayName("Retention job deletes only events older than LOGHUB_RETENTION_DAYS")
+    void shouldPurgeExpiredEvents() throws Exception {
+        String batch = "[" + objectMapper.writeValueAsString(createValidLogEvent()) + ","
+                + objectMapper.writeValueAsString(new LogEvent(null, "dev", LogLevel.INFO, "old",
+                        Instant.now().minus(java.time.Duration.ofDays(15)), null, null, null)) + "]";
+        mockMvc.perform(post("/api/logs")
+                        .header(API_KEY_HEADER, VALID_API_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(batch))
+                .andExpect(jsonPath("$.accepted").value(2));
+
+        service.purgeExpired();
+
+        org.assertj.core.api.Assertions.assertThat(repository.findAll())
+                .extracting(e -> e.getMessage()).containsExactly("Test error message");
+    }
+
     private LogEvent createValidLogEvent() {
         return new LogEvent(
                 "default",
