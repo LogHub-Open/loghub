@@ -179,8 +179,10 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 > - O logger do Comandou fica em `comandou-api`. O PR é rascunho até o `@loghub-open/pino` sair no
 >   npm, porque o lock só fecha depois. O teste de ponta a ponta (imagem `latest` local e o pacote
 >   via `npm pack`) mostrou na UI os logs do boot e de um 404, com metadata.
-> - Achado no contrato: o servidor gera `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
->   ECMA-262. O teste do SDK Node tira o `(?s)`; o certo é o servidor gerar `\S`.
+> - Achado no contrato: o servidor gerava `pattern: "(?s).*\S.*"`, sintaxe de regex Java que não é
+>   ECMA-262. Corrigido para `[\s\S]*\S[\s\S]*`, que vale nos dois dialetos —
+>   [#16](https://github.com/LogHub-Open/loghub/pull/16). Enquanto o #16 não entra, o teste do SDK
+>   Node tira o `(?s)`; depois, essa linha do teste vira no-op e pode sair.
 
 ## Fase 6 — Release 0.1.0 e documentação
 
