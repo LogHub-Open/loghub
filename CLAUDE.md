@@ -20,6 +20,7 @@ Code" na descrição ou nos comentários dos PRs.
 - `Dockerfile` (raiz) — imagem única: build do `ui/`, `dist` em `static/` do Spring, jar. Heap por
   `JAVA_OPTS` (padrão `-XX:MaxRAMPercentage=75`).
 - `docker-compose.yml` (+ `docker-compose.postgres.yml`) — exemplos de uso da imagem.
+- `scripts/load-test.sh` — teste de carga da ingestão (`curl`/`xargs`); resultado com SQLite em `docs/ROADMAP.md` (Fase 4).
 - `.github/workflows/docker.yml` — build da imagem em PR; em push na `main`, publica
   `ghcr.io/loghub-open/loghub` (`latest` + SHA, amd64/arm64).
 - `.github/workflows/ci.yml` — um CI, jobs filtrados por caminho (`server/**` + `contract/**`, `ui/**`).
