@@ -120,7 +120,21 @@ Chave com `application` divergente: 400. Rate limit do login: 10 falhas em 15 mi
 - [x] `POST /api/logs` aceita um evento ou um array (limite de eventos e de bytes por request): até 1.000 eventos e 1 MB — [#11](https://github.com/LogHub-Open/loghub/pull/11)
 - [x] Resposta do lote: aceitos e rejeitados, com o motivo (200 com `accepted` e `rejected[{index, reason}]`) — [#11](https://github.com/LogHub-Open/loghub/pull/11)
 - [x] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza (`LOGHUB_RETENTION_CRON` antecipa em teste) — [#12](https://github.com/LogHub-Open/loghub/pull/12)
-- [ ] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite
+- [x] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite: `scripts/load-test.sh` — [#14](https://github.com/LogHub-Open/loghub/pull/14)
+
+> Resultado (15/12/2026, imagem local com SQLite, lotes de 100 eventos, notebook de 16 núcleos e 32 GB):
+>
+> | Alvo | Duração | Aceitos | Erros | Latência p50 / p95 / máx |
+> |---|---|---|---|---|
+> | 1.000 eventos/s | 60 s | 60.000 (998/s) | 0 | — |
+> | 1.000 eventos/s | 30 s | 30.000 (998/s) | 0 | 0,11 / 0,54 / 0,74 s |
+> | 5.000 eventos/s | 30 s | 149.800 (4.983/s) | 2 × 500 | 0,35 / 0,94 / 5,06 s |
+> | 10.000 eventos/s | 30 s | 300.000 (9.980/s) | 0 | 0,28 / 0,58 / 0,95 s |
+> | 20.000 eventos/s | 30 s | 599.900 (17.043/s) | 1 × 500 | 4,31 / 5,78 / 9,85 s |
+>
+> Limite com SQLite: cerca de 10.000 eventos/s sustentados; acima disso a latência passa de
+> segundos. Os 500 são `SQLITE_BUSY` depois do `busy_timeout` de 5 s (um escritor por vez): o SDK
+> deve tentar de novo em 5xx. Volume maior: PostgreSQL.
 - [x] OpenAPI gerado do código: `springdoc-openapi` no server, Swagger UI em `/docs` e spec em `/v3/api-docs` — [#13](https://github.com/LogHub-Open/loghub/pull/13)
 - [x] `contract/openapi.json` commitado; o CI regera e falha se o arquivo estiver diferente (`OpenApiContractTest`) — [#13](https://github.com/LogHub-Open/loghub/pull/13)
 - [x] O `log-event.schema.json` vira `components.schemas.LogEvent` do OpenAPI (remover o arquivo avulso e apontar o teste do contrato para o OpenAPI) — [#13](https://github.com/LogHub-Open/loghub/pull/13)
