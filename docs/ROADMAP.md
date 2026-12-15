@@ -158,7 +158,7 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 **Node (`loghub-sdk-node`):**
 - [x] Criar o repositório e o pacote `@loghub-open/pino` (transport, worker thread, lote, fila limitada que descarta, nunca lança erro) — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
 - [x] Mapear níveis (fatal → ERROR) e `msg`/`time`/campos para `message`/`timestamp`/`metadata` — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1)
-- [x] CI valida contra o schema; publicar no npm — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1), [#2](https://github.com/LogHub-Open/loghub-sdk-node/pull/2)
+- [x] CI valida contra o schema; publicar no npm — [#1](https://github.com/LogHub-Open/loghub-sdk-node/pull/1), [#2](https://github.com/LogHub-Open/loghub-sdk-node/pull/2), [#3](https://github.com/LogHub-Open/loghub-sdk-node/pull/3)
 - [x] Integrar no Comandou (`src/shared/lib/logger.ts`) como primeiro usuário real — [Raiz-Labs/comandou-api#129](https://github.com/Raiz-Labs/comandou-api/pull/129)
 
 **Pronto quando:** integrar exige só instalar o pacote e adicionar uma linha de config com a URL e a chave.
