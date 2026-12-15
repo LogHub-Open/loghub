@@ -121,9 +121,9 @@ Chave com `application` divergente: 400. Rate limit do login: 10 falhas em 15 mi
 - [x] Resposta do lote: aceitos e rejeitados, com o motivo (200 com `accepted` e `rejected[{index, reason}]`) — [#11](https://github.com/LogHub-Open/loghub/pull/11)
 - [x] `LOGHUB_RETENTION_DAYS` (padrão 14) e um job diário de limpeza (`LOGHUB_RETENTION_CRON` antecipa em teste) — [#12](https://github.com/LogHub-Open/loghub/pull/12)
 - [ ] Teste de carga simples (por exemplo, 1.000 eventos/s por 1 min) para registrar o limite com SQLite
-- [ ] OpenAPI gerado do código: `springdoc-openapi` no server, Swagger UI em `/docs` e spec em `/v3/api-docs`
-- [ ] `contract/openapi.json` commitado; o CI regera e falha se o arquivo estiver diferente
-- [ ] O `log-event.schema.json` vira `components.schemas.LogEvent` do OpenAPI (remover o arquivo avulso e apontar o teste do contrato para o OpenAPI)
+- [x] OpenAPI gerado do código: `springdoc-openapi` no server, Swagger UI em `/docs` e spec em `/v3/api-docs` — [#13](https://github.com/LogHub-Open/loghub/pull/13)
+- [x] `contract/openapi.json` commitado; o CI regera e falha se o arquivo estiver diferente (`OpenApiContractTest`) — [#13](https://github.com/LogHub-Open/loghub/pull/13)
+- [x] O `log-event.schema.json` vira `components.schemas.LogEvent` do OpenAPI (remover o arquivo avulso e apontar o teste do contrato para o OpenAPI) — [#13](https://github.com/LogHub-Open/loghub/pull/13)
 
 **Pronto quando:** um lote de 500 eventos entra num request só, eventos mais velhos que a
 retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e chave por aplicação).
