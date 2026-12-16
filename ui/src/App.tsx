@@ -10,19 +10,19 @@ type Page = 'logs' | 'applications';
 
 function App() {
   // undefined: ainda verificando a sessão; null: sem sessão.
-  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const [username, setUsername] = useState<string | null | undefined>(undefined);
   const [page, setPage] = useState<Page>('logs');
 
   useEffect(() => {
-    loghubApi.me().then(setEmail);
+    loghubApi.me().then(setUsername);
   }, []);
 
-  if (email === undefined) return null;
-  if (email === null) return <LoginPage onLogin={setEmail} />;
+  if (username === undefined) return null;
+  if (username === null) return <LoginPage onLogin={setUsername} />;
 
   const logout = async () => {
     await loghubApi.logout();
-    setEmail(null);
+    setUsername(null);
   };
   const caption = { color: 'var(--text-tertiary)', font: 'var(--text-caption)', fontFamily: 'var(--font-sans)' };
 
@@ -40,7 +40,7 @@ function App() {
             <Button variant={page === 'applications' ? 'secondary' : 'ghost'} size="sm" onClick={() => setPage('applications')}>Aplicações</Button>
           </nav>
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-            <span style={caption}>{email}</span>
+            <span style={caption}>{username}</span>
             <Button variant="secondary" size="sm" onClick={logout}>Sair</Button>
           </div>
         </div>

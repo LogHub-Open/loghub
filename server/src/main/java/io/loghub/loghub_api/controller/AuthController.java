@@ -24,7 +24,7 @@ public class AuthController {
     static final int MAX_FAILURES = 10;
     static final long WINDOW_SECONDS = 15 * 60;
 
-    // Hash qualquer para gastar o mesmo tempo do BCrypt quando o e-mail não existe.
+    // Hash qualquer para gastar o mesmo tempo do BCrypt quando o usuário não existe.
     private static final String DUMMY_HASH = new BCryptPasswordEncoder().encode("dummy");
 
     private final UserRepository users;
@@ -36,7 +36,7 @@ public class AuthController {
 
     private record Failures(int count, Instant windowStart) {}
 
-    public record LoginRequest(String email, String password) {}
+    public record LoginRequest(String username, String password) {}
 
     public AuthController(UserRepository users) {
         this.users = users;
@@ -57,7 +57,7 @@ public class AuthController {
                     .body(Map.of("error", "Too Many Requests", "message", "Too many failed logins, try again later"));
         }
 
-        UserEntity user = body.email() == null ? null : users.findByEmail(body.email()).orElse(null);
+        UserEntity user = body.username() == null ? null : users.findByUsername(body.username()).orElse(null);
         String password = body.password() == null ? "" : body.password();
         boolean ok = encoder.matches(password, user == null ? DUMMY_HASH : user.getPasswordHash()) && user != null;
         if (!ok) {
@@ -66,7 +66,7 @@ public class AuthController {
             }
             failures.merge(ip, new Failures(1, now), (a, b) -> new Failures(a.count() + 1, a.windowStart()));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Unauthorized", "message", "Invalid email or password"));
+                    .body(Map.of("error", "Unauthorized", "message", "Invalid username or password"));
         }
 
         failures.remove(ip);
@@ -74,8 +74,8 @@ public class AuthController {
         if (old != null) {
             old.invalidate(); // nova sessão a cada login: evita fixação de sessão
         }
-        request.getSession(true).setAttribute(USER_ATTRIBUTE, user.getEmail());
-        return ResponseEntity.ok(Map.of("email", user.getEmail()));
+        request.getSession(true).setAttribute(USER_ATTRIBUTE, user.getUsername());
+        return ResponseEntity.ok(Map.of("username", user.getUsername()));
     }
 
     @PostMapping("/logout")
@@ -89,6 +89,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public Map<String, Object> me(HttpSession session) {
-        return Map.of("email", session.getAttribute(USER_ATTRIBUTE));
+        return Map.of("username", session.getAttribute(USER_ATTRIBUTE));
     }
 }

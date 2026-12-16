@@ -30,19 +30,19 @@ function toInstant(dateTimeLocal: string): string {
 }
 
 export const loghubApi = {
-  /** E-mail do admin logado, ou null sem sessão. */
+  /** Usuário do admin logado, ou null sem sessão. */
   async me(): Promise<string | null> {
     try {
-      const response = await apiClient.get<{ email: string }>('/auth/me');
-      return response.data.email;
+      const response = await apiClient.get<{ username: string }>('/auth/me');
+      return response.data.username;
     } catch {
       return null;
     }
   },
 
-  async login(email: string, password: string): Promise<string> {
-    const response = await apiClient.post<{ email: string }>('/auth/login', { email, password });
-    return response.data.email;
+  async login(username: string, password: string): Promise<string> {
+    const response = await apiClient.post<{ username: string }>('/auth/login', { username, password });
+    return response.data.username;
   },
 
   async logout(): Promise<void> {

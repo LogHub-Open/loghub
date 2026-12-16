@@ -461,10 +461,10 @@
       "LoginRequest" : {
         "type" : "object",
         "properties" : {
-          "email" : {
+          "password" : {
             "type" : "string"
           },
-          "password" : {
+          "username" : {
             "type" : "string"
           }
         }

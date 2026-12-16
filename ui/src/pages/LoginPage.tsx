@@ -6,11 +6,11 @@ import { Input } from '../components/ui/Input';
 import logoMark from '../assets/logo-mark.svg';
 
 interface LoginPageProps {
-  onLogin: (email: string) => void;
+  onLogin: (username: string) => void;
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -20,11 +20,11 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     setIsLoading(true);
     setError(null);
     try {
-      onLogin(await loghubApi.login(email, password));
+      onLogin(await loghubApi.login(username, password));
     } catch (err) {
       const status = isAxiosError(err) ? err.response?.status : undefined;
       setError(status === 429 ? 'Muitas tentativas. Aguarde alguns minutos.'
-        : status === 401 ? 'E-mail ou senha inválidos.'
+        : status === 401 ? 'Usuário ou senha inválidos.'
         : 'Erro ao entrar. Tente novamente.');
     } finally {
       setIsLoading(false);
@@ -44,15 +44,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           <h1 style={{ color: 'var(--text-primary)', font: 'var(--text-h2)', fontFamily: 'var(--font-sans)' }}>LogHub</h1>
         </div>
         <div>
-          <label htmlFor="email" style={label}>E-mail</label>
-          <Input id="email" value={email} onChange={(e) => setEmail(e.target.value)} error={!!error} />
+          <label htmlFor="username" style={label}>Usuário</label>
+          <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} error={!!error} />
         </div>
         <div>
           <label htmlFor="password" style={label}>Senha</label>
           <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} error={!!error} />
         </div>
         {error && <p role="alert" style={{ color: 'var(--state-danger)', font: 'var(--text-body)', fontFamily: 'var(--font-sans)' }}>{error}</p>}
-        <Button type="submit" disabled={isLoading || !email || !password}>{isLoading ? 'Entrando…' : 'Entrar'}</Button>
+        <Button type="submit" disabled={isLoading || !username || !password}>{isLoading ? 'Entrando…' : 'Entrar'}</Button>
       </form>
     </div>
   );

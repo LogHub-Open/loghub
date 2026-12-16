@@ -78,7 +78,7 @@ class ApplicationControllerTest {
     private MockHttpSession admin() throws Exception {
         return (MockHttpSession) mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"admin\", \"password\": \"admin\"}"))
+                        .content("{\"username\": \"admin\", \"password\": \"admin\"}"))
                 .andExpect(status().isOk())
                 .andReturn().getRequest().getSession(false);
     }
