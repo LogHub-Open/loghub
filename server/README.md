@@ -70,7 +70,7 @@ A API estará disponível em `http://localhost:8080`.
 export LOGHUB_ADMIN_PASSWORD=sua-senha   # opcional: sem ela, o primeiro boot gera uma e a mostra no log
 # SQLite em /data/loghub.db por padrão; para PostgreSQL:
 export DATABASE_URL=jdbc:postgresql://localhost:5432/loghub DATABASE_USERNAME=loghub DATABASE_PASSWORD=sua-senha
-java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
+java -jar target/loghub-api-*.jar
 ```
 
 ## 🔐 Autenticação
@@ -286,7 +286,7 @@ spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WA
 
 ```bash
 ./mvnw clean package -DskipTests
-java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
+java -jar target/loghub-api-*.jar
 ```
 
 ## 🐳 Docker

@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>io.loghub</groupId>
 	<artifactId>loghub-api</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0</version>
 	<name>loghub-api</name>
 	<description>API central de ingestão e consulta de logs do LogHub</description>
 	<url/>
