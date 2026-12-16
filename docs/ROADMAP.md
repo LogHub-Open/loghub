@@ -197,7 +197,7 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 - [x] `docs/integracao.md`: contrato, `curl`, Java, Node e "outra linguagem" (POST em lote) (https://github.com/LogHub-Open/loghub/pull/21)
 - [x] READMEs dos SDKs apontando para o `loghub` (https://github.com/LogHub-Open/loghub-sdk-java/pull/21, https://github.com/LogHub-Open/loghub-sdk-node/pull/6)
 - [x] `.github/profile/README.md`: nova tabela de repos, diagrama "qualquer app via HTTP" e link "Hospede você mesmo" (https://github.com/LogHub-Open/.github/pull/1)
-- [ ] `CHANGELOG.md`, tags semver e GitHub Release com a imagem e os pacotes 0.1.0
+- [x] `CHANGELOG.md`, tags semver e GitHub Release com a imagem e os pacotes 0.1.0 (https://github.com/LogHub-Open/loghub/pull/22, https://github.com/LogHub-Open/loghub/releases/tag/v0.1.0)
 
 **Decisão (16/12/2026):** o login do admin passa a ser `username` (corpo de `POST /api/auth/login`,
 respostas de `/api/auth/login` e `/api/auth/me`, coluna `users.username` via migração V3, variável

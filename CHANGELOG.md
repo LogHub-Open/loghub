@@ -3,7 +3,7 @@
 As versões seguem [SemVer](https://semver.org/lang/pt-BR/). Enquanto estiver em `0.x`, uma versão
 menor (`0.2.0`) pode trazer mudança incompatível, sempre descrita aqui.
 
-## [0.1.0] - não lançada
+## [0.1.0] - 2026-12-16
 
 Primeira versão pública.
 
