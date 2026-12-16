@@ -199,6 +199,11 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 - [ ] `.github/profile/README.md`: nova tabela de repos, diagrama "qualquer app via HTTP" e link "Hospede você mesmo"
 - [ ] `CHANGELOG.md`, tags semver e GitHub Release com a imagem e os pacotes 0.1.0
 
+**Decisão (16/12/2026):** o login do admin passa a ser `username` (corpo de `POST /api/auth/login`,
+respostas de `/api/auth/login` e `/api/auth/me`, coluna `users.username` via migração V3, variável
+`LOGHUB_ADMIN_USERNAME`). O campo se chamava `email`, mas o valor é `admin` e nada usa e-mail; renomear
+antes da 0.1.0 não quebra ninguém, depois seria mudança incompatível. Sem fallback para `LOGHUB_ADMIN_EMAIL`.
+
 **Pronto quando:** alguém que nunca viu o projeto sobe o LogHub e manda o primeiro log seguindo só o README.
 
 ## Fase 7 — OpenTelemetry (depois da 0.1.0)

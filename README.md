@@ -34,7 +34,7 @@ Os dados ficam em SQLite no volume `/data`. Variáveis:
 
 | Variável | Padrão |
 |---|---|
-| `LOGHUB_ADMIN_EMAIL` | `admin` |
+| `LOGHUB_ADMIN_USERNAME` | `admin` |
 | `LOGHUB_ADMIN_PASSWORD` | vazio: senha gerada no primeiro boot; definida, vale a cada boot |
 | `DATABASE_URL` | vazio (SQLite); para PostgreSQL, ex.: `jdbc:postgresql://host:5432/loghub` |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | vazios |

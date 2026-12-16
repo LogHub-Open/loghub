@@ -300,7 +300,7 @@ class LogControllerTest {
         MockHttpSession session = admin();
         mockMvc.perform(get("/api/auth/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("admin"));
+                .andExpect(jsonPath("$.username").value("admin"));
         mockMvc.perform(post("/api/auth/logout").session(session))
                 .andExpect(status().isNoContent());
         mockMvc.perform(get("/api/auth/me").session(session))
@@ -329,7 +329,7 @@ class LogControllerTest {
     private static MockHttpServletRequestBuilder login(String password) {
         return post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\": \"admin\", \"password\": \"" + password + "\"}");
+                .content("{\"username\": \"admin\", \"password\": \"" + password + "\"}");
     }
 
     private static RequestPostProcessor fromIp(String ip) {

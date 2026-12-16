@@ -78,7 +78,7 @@ java -jar target/loghub-api-0.0.1-SNAPSHOT.jar
 | Rota | Credencial |
 |------|-----------|
 | `POST /api/logs` | `X-API-KEY`: chave da aplicação |
-| `POST /api/auth/login` | nenhuma (corpo `{"email", "password"}`; 10 falhas em 15 min por IP dão `429`) |
+| `POST /api/auth/login` | nenhuma (corpo `{"username", "password"}`; 10 falhas em 15 min por IP dão `429`) |
 | `GET/POST /api/applications`, `POST /api/applications/{id}/revoke` | sessão do admin (o `POST` devolve a chave uma única vez; nome repetido dá `409`) |
 | demais `/api/**` | sessão do admin (cookie `JSESSIONID`, `HttpOnly`, `SameSite=Lax`) |
 | `/health`, UI | nenhuma |
@@ -260,7 +260,7 @@ src/main/java/io/loghub/loghub_api/
 
 **`application.properties`**
 ```properties
-loghub.admin.email=${LOGHUB_ADMIN_EMAIL:admin}
+loghub.admin.username=${LOGHUB_ADMIN_USERNAME:admin}
 loghub.admin.password=${LOGHUB_ADMIN_PASSWORD:}
 spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WAL&busy_timeout=5000}
 ```
@@ -269,7 +269,7 @@ spring.datasource.url=${DATABASE_URL:jdbc:sqlite:/data/loghub.db?journal_mode=WA
 
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
-| `LOGHUB_ADMIN_EMAIL` | Login do admin (padrão `admin`) | |
+| `LOGHUB_ADMIN_USERNAME` | Login do admin (padrão `admin`) | |
 | `LOGHUB_ADMIN_PASSWORD` | Senha do admin, aplicada a cada boot (sem ela, gerada no primeiro boot) | |
 | `DATABASE_URL` | URL JDBC do PostgreSQL (sem ela, SQLite) | |
 | `DATABASE_USERNAME` | Usuário do banco | |
