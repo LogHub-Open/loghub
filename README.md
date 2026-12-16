@@ -3,7 +3,40 @@
 Servidor de logs open source e self-hosted. Suas aplicações enviam logs estruturados por HTTP
 (`POST /api/logs`) e você filtra e inspeciona tudo numa interface web.
 
-> O guia de self-hosting chega na **Fase 6**. O plano está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
+## Começar em 2 minutos
+
+Requisito: Docker.
+
+```bash
+docker run -d --name loghub -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub:latest
+docker logs loghub
+```
+
+No primeiro boot, o log mostra **uma única vez** a senha do admin e a chave da aplicação
+`default`. Guarde as duas: o banco só tem o hash, e não há credencial padrão.
+
+```
+  LogHub admin criado. Login: admin  Senha: <senha gerada>
+  Aplicação "default" criada. Chave de ingestão (X-API-KEY): <chave>
+```
+
+Mande o primeiro log:
+
+```bash
+curl -X POST http://localhost:8080/api/logs \
+  -H 'Content-Type: application/json' -H 'X-API-KEY: <chave>' \
+  -d '{"environment":"dev","level":"INFO","message":"olá, LogHub","timestamp":"2026-01-01T00:00:00Z"}'
+```
+
+Abra http://localhost:8080, entre com `admin` e a senha, e o log estará na lista.
+
+## Próximos passos
+
+- [Hospedar](docs/self-hosting.md): Compose, PostgreSQL, HTTPS com Caddy, backup e atualização.
+- [Integrar](docs/integracao.md): o contrato do evento, lotes e os SDKs de
+  [Java](https://github.com/LogHub-Open/loghub-sdk-java) e
+  [Node](https://github.com/LogHub-Open/loghub-sdk-node). Para outras linguagens, basta um `POST` HTTP.
+- [CHANGELOG](CHANGELOG.md) e [ROADMAP](docs/ROADMAP.md).
 
 ## Estrutura
 
@@ -12,33 +45,7 @@ Servidor de logs open source e self-hosted. Suas aplicações enviam logs estrut
 | `server/` | API Spring Boot 3.5 (Java 17): ingestão e consulta de logs |
 | `ui/` | Interface React 19 + Vite + Tailwind |
 | `contract/` | `openapi.json`: a API gerada do código; o evento de log é `components.schemas.LogEvent` |
-| `docs/` | Roadmap e documentação |
-
-Os SDKs ficam em repositórios separados por linguagem (ex.: [`loghub-sdk`](https://github.com/LogHub-Open/loghub-sdk) para Java).
-
-## Rodar com Docker
-
-```bash
-docker run -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub    # http://localhost:8080
-```
-
-Ou com Compose: `docker compose up -d` (SQLite), ou
-`docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d` (PostgreSQL). A imagem
-`latest` é publicada a cada push na `main`; para gerar localmente, `docker build -t loghub .`.
-
-No primeiro boot, o log do container mostra **uma única vez** o login do admin e a chave de
-ingestão da aplicação `default` (`docker logs <container>`). Guarde as duas: o banco só tem o hash.
-Não há credencial padrão.
-
-Os dados ficam em SQLite no volume `/data`. Variáveis:
-
-| Variável | Padrão |
-|---|---|
-| `LOGHUB_ADMIN_USERNAME` | `admin` |
-| `LOGHUB_ADMIN_PASSWORD` | vazio: senha gerada no primeiro boot; definida, vale a cada boot |
-| `DATABASE_URL` | vazio (SQLite); para PostgreSQL, ex.: `jdbc:postgresql://host:5432/loghub` |
-| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | vazios |
-| `JAVA_OPTS` | `-XX:MaxRAMPercentage=75` |
+| `docs/` | Guias e roadmap |
 
 ## Rodar em desenvolvimento
 
