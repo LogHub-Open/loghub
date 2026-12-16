@@ -193,16 +193,23 @@ retenção somem no dia seguinte, e `/docs` mostra a API inteira (com lote e cha
 
 ## Fase 6 — Release 0.1.0 e documentação
 
-- [ ] `docs/self-hosting.md`: `docker run`, compose, Postgres, proxy reverso com HTTPS (exemplo Caddy), backup do `/data`, atualização
-- [ ] `docs/integracao.md`: contrato, `curl`, Java, Node e "outra linguagem" (POST em lote)
-- [ ] READMEs dos SDKs apontando para o `loghub`
-- [ ] `.github/profile/README.md`: nova tabela de repos, diagrama "qualquer app via HTTP" e link "Hospede você mesmo"
+- [x] `docs/self-hosting.md`: `docker run`, compose, Postgres, proxy reverso com HTTPS (exemplo Caddy), backup do `/data`, atualização (https://github.com/LogHub-Open/loghub/pull/21)
+- [x] `docs/integracao.md`: contrato, `curl`, Java, Node e "outra linguagem" (POST em lote) (https://github.com/LogHub-Open/loghub/pull/21)
+- [x] READMEs dos SDKs apontando para o `loghub` (https://github.com/LogHub-Open/loghub-sdk-java/pull/21, https://github.com/LogHub-Open/loghub-sdk-node/pull/6)
+- [x] `.github/profile/README.md`: nova tabela de repos, diagrama "qualquer app via HTTP" e link "Hospede você mesmo" (https://github.com/LogHub-Open/.github/pull/1)
 - [ ] `CHANGELOG.md`, tags semver e GitHub Release com a imagem e os pacotes 0.1.0
 
 **Decisão (16/12/2026):** o login do admin passa a ser `username` (corpo de `POST /api/auth/login`,
 respostas de `/api/auth/login` e `/api/auth/me`, coluna `users.username` via migração V3, variável
 `LOGHUB_ADMIN_USERNAME`). O campo se chamava `email`, mas o valor é `admin` e nada usa e-mail; renomear
 antes da 0.1.0 não quebra ninguém, depois seria mudança incompatível. Sem fallback para `LOGHUB_ADMIN_EMAIL`.
+
+**Decisão (16/12/2026):** a release 0.1.0 do `loghub` não republica os SDKs. As notas citam o que já
+está publicado: `io.github.loghub-open:loghub-logger` 0.1.0 (Maven Central) e `@loghub-open/pino`
+0.1.1 (npm). A imagem ganha tags semver por tag `v*` (`0.1.0`, `0.1`); `latest` continua
+acompanhando a `main`. O `CHANGELOG.md` fica no `loghub`, e cada SDK versiona pelas próprias tags.
+Achados ao testar os guias seguindo os passos: a restauração do backup usa um volume novo (nada é
+apagado), e o guia avisa que o SDK Java precisa do `logback-classic` fora do Spring Boot.
 
 **Pronto quando:** alguém que nunca viu o projeto sobe o LogHub e manda o primeiro log seguindo só o README.
 

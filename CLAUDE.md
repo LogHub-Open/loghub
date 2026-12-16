@@ -22,7 +22,9 @@ Code" na descrição ou nos comentários dos PRs.
 - `docker-compose.yml` (+ `docker-compose.postgres.yml`) — exemplos de uso da imagem.
 - `scripts/load-test.sh` — teste de carga da ingestão (`curl`/`xargs`); resultado com SQLite em `docs/ROADMAP.md` (Fase 4).
 - `.github/workflows/docker.yml` — build da imagem em PR; em push na `main`, publica
-  `ghcr.io/loghub-open/loghub` (`latest` + SHA, amd64/arm64).
+  `ghcr.io/loghub-open/loghub` (`latest` + SHA, amd64/arm64); em tag `v*`, publica a versão
+  (`v0.1.0` → `0.1.0` e `0.1`). Release: versão no `server/pom.xml` e no `CHANGELOG.md`, merge,
+  tag `vX.Y.Z` na `main` e GitHub Release com a seção do CHANGELOG.
 - `.github/workflows/ci.yml` — um CI, jobs filtrados por caminho (`server/**` + `contract/**`, `ui/**`).
 
 ## Comandos
